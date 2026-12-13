@@ -44,6 +44,7 @@ import { CHECKBOX_CHECKED, CHECKBOX_UNCHECKED } from "../shared";
 import { collapsible, configureCollapsibleHeading, isCollapsibleActive, isInHeading, runToggleCollapsible } from "./collapsible";
 import { toast } from "./toast";
 import { vscode } from "./host";
+import { setMascot } from "./mascot";
 
 const app = document.getElementById("app") as HTMLElement;
 const headerEl = document.getElementById("header") as HTMLElement;
@@ -682,9 +683,15 @@ function enqueue(text: string): void {
 }
 
 window.addEventListener("message", (event: MessageEvent) => {
-  const msg = event.data as { type: string; text?: string };
+  const msg = event.data as { type: string; text?: string; enabled?: boolean };
   if ((msg.type === "init" || msg.type === "update") && typeof msg.text === "string") enqueue(msg.text);
+  if (msg.type === "mascot") showMascot(msg.enabled !== false);
 });
+
+/** Shows or hides emmy. Turning it off from its menu changes the setting for all editors. */
+function showMascot(enabled: boolean): void {
+  setMascot(enabled, () => vscode.postMessage({ type: "mascot", enabled: false }));
+}
 
 showYaml = Boolean((vscode.getState() as { showYaml?: boolean } | undefined)?.showYaml);
 
@@ -693,6 +700,7 @@ interface InitialData {
   text: string;
   theme: string;
   diagrams: Record<string, string>;
+  mascot?: boolean;
 }
 const initial = (() => {
   try {
@@ -703,4 +711,5 @@ const initial = (() => {
 })();
 setDiagramCache(initial?.theme ?? "", initial?.diagrams ?? {}, (theme, source, svg) => vscode.postMessage({ type: "diagram", theme, source, svg }));
 if (initial && typeof initial.text === "string") enqueue(initial.text);
+showMascot(initial?.mascot !== false);
 vscode.postMessage({ type: "ready", theme: themeKey() });
