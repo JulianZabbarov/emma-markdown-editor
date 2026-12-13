@@ -42,7 +42,7 @@ Open a Markdown file. Then use one of these:
 
 ### emmy
 
-emmy is a small pixel em square that sleeps in the bottom right corner of the editor. Click it and it wakes up, reads its book for a few seconds and falls asleep again. It is white on dark themes and black on light themes. To turn it off, right-click it and select **Deactivate emmy**, or turn off the setting **emmy: Mascot Enabled** (`emmy.mascot.enabled`). The command **emmy: Show or Hide the Mascot** turns it on and off.
+emmy is a small pixel em square that sleeps in the bottom right corner of the editor. Click it and it wakes up, reads its book for a few seconds and falls asleep again. It is white on dark themes and black on light themes. emmy is off by default. Turn it on with the setting **emmy: Mascot Enabled** (`emmy.mascot.enabled`). To turn it off again, right-click it and select **Deactivate emmy**. The command **emmy: Show or Hide the Mascot** turns it on and off.
 
 ## Develop
 

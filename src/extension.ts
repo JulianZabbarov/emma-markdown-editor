@@ -20,7 +20,7 @@ type WebviewMessage =
 
 /** The setting that shows or hides emmy, the mascot in the corner of the editor. */
 const MASCOT_SETTING = "emmy.mascot.enabled";
-const mascotEnabled = (): boolean => vscode.workspace.getConfiguration().get<boolean>(MASCOT_SETTING, true);
+const mascotEnabled = (): boolean => vscode.workspace.getConfiguration().get<boolean>(MASCOT_SETTING, false);
 
 /** The most diagrams that the cache keeps, and the largest SVG it keeps, in characters. */
 const CACHE_ENTRIES = 60;

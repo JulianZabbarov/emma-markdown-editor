@@ -685,7 +685,7 @@ function enqueue(text: string): void {
 window.addEventListener("message", (event: MessageEvent) => {
   const msg = event.data as { type: string; text?: string; enabled?: boolean };
   if ((msg.type === "init" || msg.type === "update") && typeof msg.text === "string") enqueue(msg.text);
-  if (msg.type === "mascot") showMascot(msg.enabled !== false);
+  if (msg.type === "mascot") showMascot(msg.enabled === true);
 });
 
 /** Shows or hides emmy. Turning it off from its menu changes the setting for all editors. */
@@ -711,5 +711,5 @@ const initial = (() => {
 })();
 setDiagramCache(initial?.theme ?? "", initial?.diagrams ?? {}, (theme, source, svg) => vscode.postMessage({ type: "diagram", theme, source, svg }));
 if (initial && typeof initial.text === "string") enqueue(initial.text);
-showMascot(initial?.mascot !== false);
+showMascot(initial?.mascot === true);
 vscode.postMessage({ type: "ready", theme: themeKey() });

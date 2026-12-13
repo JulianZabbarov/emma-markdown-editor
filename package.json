@@ -80,7 +80,7 @@
       "properties": {
         "emmy.mascot.enabled": {
           "type": "boolean",
-          "default": true,
+          "default": false,
           "description": "Show emmy, the small pixel mascot that sleeps in the bottom right corner of the editor. Click it to wake it up, right-click it to turn it off."
         }
       }
