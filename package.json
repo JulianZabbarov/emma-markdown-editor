@@ -1,0 +1,95 @@
+{
+  "name": "okf-preview",
+  "displayName": "OKF Markdown Editor",
+  "description": "WYSIWYG editor for Open Knowledge Format docs: header as properties, Linear-style Mermaid diagrams, tables and a slash menu.",
+  "version": "0.2.1",
+  "publisher": "adevinta-software-factory",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onCustomEditor:okf.editor"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "okfPreview.open",
+        "title": "OKF: Open Editor to the Side",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "okfPreview.openHere",
+        "title": "OKF: Open Editor"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "okfPreview.open",
+          "when": "resourceLangId == markdown",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "okfPreview.open",
+        "key": "ctrl+k o",
+        "mac": "cmd+k o",
+        "when": "editorLangId == markdown"
+      },
+      {
+        "command": "okfPreview.open",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "editorLangId == markdown"
+      },
+      {
+        "command": "okfPreview.open",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "editorLangId == markdown"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "okf.editor",
+        "displayName": "OKF Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          }
+        ],
+        "priority": "default"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs --test && node --test dist-test/*.test.mjs",
+    "package": "node scripts/build.mjs && vsce package --no-dependencies --allow-missing-repository --skip-license -o okf-preview.vsix"
+  },
+  "devDependencies": {
+    "@milkdown/crepe": "^7.25.0",
+    "@types/js-yaml": "^4.0.9",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.24.0",
+    "js-yaml": "^4.1.0",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm": "^3.1.0",
+    "mermaid": "^11.4.1",
+    "micromark-extension-gfm": "^3.0.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,2 +1,56 @@
-# emmy-markdown-editor
-Emmy, a markdown editor that tries to make reading and editing markdowns fun!
+# OKF Markdown Editor
+
+A WYSIWYG editor for Markdown files in VS Code and Cursor. You edit the doc as it looks, like in Word, Notion or Linear. The editor writes plain Markdown back to the file.
+
+The editor is built for the docs in `docs/`, which use the [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf). The look follows Linear's editor.
+
+| Feature | What it does |
+| --- | --- |
+| WYSIWYG editing | Type directly in the rendered doc. Markdown shortcuts work: `#` for a heading, `-` for a list, `>` for a quote, ` ``` ` for code. |
+| Slash menu | Type `/` on an empty line to insert headings, lists, quotes, tables, code blocks, diagrams and dividers. |
+| Formatting bar | Select text to make it bold, italic, strikethrough, code or a link. In a heading, the bar also has a button that makes the heading collapsible. |
+| Collapsible headings | Select a heading and click the collapsible button, or type `> ` at the start of a heading. Click the triangle to open or close the section below the heading. Point at the triangle and click the pill to open or close all sections. Opening and closing changes only the view. In the file, a collapsible heading ends with `<!-- collapsible -->`. Press Backspace at the start of the heading to make it a normal heading. |
+| Arrow keys between blocks | ArrowUp and ArrowDown select a divider or a diagram as a whole block. The cursor moves into a table and through its cells. Between two blocks without text, such as a table and a divider, a temporary empty line appears. The line stays when you type in it. It disappears when you move away while it is empty. |
+| Block handles | Hover a block. Click `+` to add a block, or drag the handle to move the block. A heading moves with its section. A heading or a divider lands only between top-level blocks, and a line shows where it lands. |
+| Tables | Click a cell to edit it. Use the handles on a column or row to add, move, align or delete it. |
+| Properties panel | Shows the YAML header as a title, a description and fields with status, owner, trust level, dates and tags. Click a field, the title or the description to edit it. The code button appears when you point at the header. It opens the header as YAML. |
+| Mermaid diagrams | A `mermaid` code block shows the diagram. **Show code** opens the code, and the diagram updates while you type. Hover the diagram to copy it, open it in full screen or delete it. |
+| Full-screen diagram | Shows the diagram next to its code. The diagram updates while you type, and the status line shows Mermaid errors. Zoom with the mouse wheel or the buttons. Drag to pan. Press `Esc` to close. |
+| Find | `Cmd+F` (`Ctrl+F`) opens the find bar. Every match is highlighted. The arrow buttons, `Enter` and `Shift+Enter` move through the matches. `Esc` closes the bar and selects the current match. |
+| Links | `Cmd+click` (`Ctrl+click`) opens a link. Links to other docs open in the editor. |
+| Outline | Dashes on the left stand for the headings. Hover them to see the titles. Click a title to scroll to it. A long outline scrolls on its own while the pointer is over it, and the page stays in place. The field at the top of the open outline filters the headings. |
+
+The editor changes only the part of the file that you edit. The rest of the file keeps its formatting, so Git diffs stay small. Undo, redo and save work as in any other editor.
+
+## Install
+
+```bash
+cd tools/okf-preview
+npm install
+npm run package
+```
+
+In Cursor or VS Code, open the command palette and run **Extensions: Install from VSIX...**. Select `tools/okf-preview/okf-preview.vsix`. Then run **Developer: Reload Window**.
+
+## Use
+
+Open a Markdown file. Then use one of these:
+
+- Click the edit icon in the editor title bar, or press `Cmd+K O` (`Ctrl+K O` on Windows and Linux). The editor opens to the side.
+- Run **OKF: Open Editor** to open it in place of the text editor.
+- Right-click the file tab and select **Reopen Editor With... > OKF Editor**. There you can also make it the default editor for `*.md` files.
+
+## Develop
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Runs the unit tests for the header and the file sync. |
+| `npm run build` | Bundles the extension into `dist/` and the editor into `media/`. |
+| `npm run package` | Builds the extension and writes `okf-preview.vsix`. |
+
+The code has these parts:
+
+- `src/extension.ts` registers the custom editor. It sends the file text to the editor and writes the editor's changes back to the file.
+- `src/sync.ts` splits a doc into header and body and finds the smallest text change. It has no VS Code dependency and is tested.
+- `src/header.ts` parses the YAML header and renders the properties panel. It is tested.
+- `src/editor/` runs inside the editor webview. It uses [Milkdown Crepe](https://milkdown.dev) for the WYSIWYG editing and Mermaid for the diagrams.

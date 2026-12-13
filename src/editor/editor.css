@@ -1,0 +1,903 @@
+/*
+ * OKF editor styles. Everything follows Linear's editor: its grays, its type
+ * sizes and its menus. The page background (made darker) and the accent color
+ * come from the VS Code or Cursor theme. Grays are mixed from white on top of that
+ * background, the same way Linear layers its surfaces.
+ */
+
+:root {
+  --bg: color-mix(in srgb, var(--vscode-editor-background, #1b1b1f) 62%, #000);
+  --fg: #e3e4e8;
+  --muted: #8a8f98;
+  --faint: #62666d;
+  --accent: var(--vscode-focusBorder, #7c84e0);
+  --accent-strong: var(--vscode-button-background, var(--accent));
+  --card: color-mix(in srgb, #fff 2.5%, var(--bg));
+  --card-border: color-mix(in srgb, #fff 8%, var(--bg));
+  --hover: color-mix(in srgb, #fff 5%, var(--bg));
+  --code-bg: color-mix(in srgb, #fff 4%, var(--bg));
+  --menu-bg: color-mix(in srgb, #fff 6%, var(--bg));
+  --menu-border: color-mix(in srgb, #fff 10%, var(--bg));
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(0, 0, 0, 0.4);
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: "Berkeley Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+body.vscode-light,
+body.vscode-high-contrast-light {
+  --bg: var(--vscode-editor-background, #ffffff);
+  --fg: #1b1c1f;
+  --muted: #6b6f76;
+  --faint: #9a9da3;
+  --card: color-mix(in srgb, #000 2%, var(--bg));
+  --card-border: color-mix(in srgb, #000 9%, var(--bg));
+  --hover: color-mix(in srgb, #000 4%, var(--bg));
+  --code-bg: color-mix(in srgb, #000 3%, var(--bg));
+  --menu-bg: var(--bg);
+  --menu-border: color-mix(in srgb, #000 10%, var(--bg));
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.1);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  margin: 0;
+}
+
+/* The left padding leaves room for the heading outline and the drag handle. */
+#page { max-width: 960px; margin: 0 auto; padding: 28px 48px 120px 104px; box-sizing: border-box; }
+
+/* ---------- Crepe theme: Linear colors and fonts ---------- */
+
+.milkdown {
+  --crepe-color-background: var(--bg);
+  --crepe-color-on-background: var(--fg);
+  --crepe-color-surface: var(--card);
+  --crepe-color-surface-low: var(--card);
+  --crepe-color-on-surface: var(--fg);
+  --crepe-color-on-surface-variant: var(--muted);
+  --crepe-color-outline: var(--card-border);
+  --crepe-color-primary: var(--accent);
+  --crepe-color-secondary: var(--hover);
+  --crepe-color-on-secondary: var(--fg);
+  --crepe-color-inverse: var(--fg);
+  --crepe-color-on-inverse: var(--bg);
+  --crepe-color-inline-code: var(--fg);
+  --crepe-color-error: #e07a7a;
+  --crepe-color-hover: var(--hover);
+  --crepe-color-selected: rgba(110, 121, 214, 0.25);
+  --crepe-color-inline-area: var(--code-bg);
+  --crepe-base-font-size: 15px;
+  --crepe-font-title: var(--font);
+  --crepe-font-default: var(--font);
+  --crepe-font-code: var(--mono);
+  --crepe-shadow-1: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --crepe-shadow-2: 0 12px 32px rgba(0, 0, 0, 0.45);
+  background: transparent;
+}
+.milkdown .ProseMirror { padding: 8px 0 60px 0; outline: none; }
+.milkdown .ProseMirror h1, .milkdown .ProseMirror h2, .milkdown .ProseMirror h3 { font-weight: 600; letter-spacing: -0.01em; }
+.milkdown .ProseMirror h1 { font-size: 1.6em; line-height: 1.3; margin-top: 28px; }
+.milkdown .ProseMirror h2 { font-size: 1.3em; margin-top: 24px; }
+.milkdown .ProseMirror h3 { font-size: 1.1em; margin-top: 18px; }
+.milkdown .ProseMirror a { color: var(--accent); }
+.milkdown .ProseMirror code {
+  font-size: 0.86em; background: var(--code-bg); border: 1px solid var(--card-border); border-radius: 4px; padding: 1px 5px;
+}
+.milkdown .ProseMirror table { border-radius: 10px; }
+.milkdown .milkdown-code-block { border: 1px solid var(--card-border); border-radius: 10px; background: var(--card); }
+.milkdown .milkdown-code-block .preview { background: transparent; }
+
+/* ---------- Header panel ---------- */
+
+#header { position: relative; margin-bottom: 18px; }
+/* The YAML button appears only when the pointer is over the header. */
+.header-toolbar { top: 18px; right: 10px; z-index: 3; }
+#header:hover .header-toolbar { opacity: 1; }
+.yaml-editor {
+  display: block; width: 100%; box-sizing: border-box; resize: none; overflow: hidden;
+  background: var(--code-bg); color: var(--fg); border: 1px solid var(--card-border); border-radius: 8px;
+  font: 13px/1.65 var(--mono); padding: 12px 14px; outline: none; tab-size: 2;
+}
+.yaml-editor:focus { border-color: var(--accent); }
+.yaml-editor.invalid { border-color: #e07a7a; }
+
+/* Header metadata, laid out like the header of a Linear issue. */
+.meta { padding-top: 4px; }
+.meta-title { font-size: 2em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; margin: 0 70px 8px 0; }
+.meta-desc { color: var(--fg); font-size: 15px; line-height: 1.5; margin-bottom: 4px; }
+.meta-fields { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-top: 22px; }
+.meta-yaml { position: relative; margin-top: 0; }
+.meta:has(.meta-yaml) { padding-top: 0; }
+.meta-yaml .yaml-editor { padding-right: 60px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field-label { color: var(--muted); font-size: 12px; padding-left: 2px; }
+.field-value { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Field values are plain text, with no pill around them. */
+.field-value .pill { font-size: 15px; background: transparent; border: none; border-radius: 4px; height: 30px; padding: 0 2px; gap: 6px; }
+.field-value a.pill:hover, .field-value .pill.editable:hover, .field-value .pill.editable:focus-visible { background: transparent; text-decoration: underline !important; }
+.field-text { font-size: 15px; line-height: 30px; min-width: 6ch; padding: 0 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.meta-error { color: #e07a7a; border: 1px solid color-mix(in srgb, #e07a7a 40%, var(--bg)); border-radius: 8px; padding: 10px 14px; }
+
+
+.pill {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; box-sizing: border-box;
+  padding: 0 12px 0 10px; border-radius: 999px; font: 14px var(--font); color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 7%, var(--bg)); border: 1px solid transparent;
+  text-decoration: none !important; white-space: nowrap; max-width: 360px;
+}
+.pill-text { overflow: hidden; text-overflow: ellipsis; }
+.pill-icon { display: inline-flex; color: var(--muted); flex: none; }
+a.pill:hover, .pill-add:hover { background: color-mix(in srgb, var(--fg) 11%, var(--bg)); cursor: pointer; }
+.pill.muted { color: var(--muted); }
+.pill-add { background: transparent; border: 1px dashed color-mix(in srgb, var(--fg) 22%, var(--bg)); color: var(--muted); cursor: pointer; }
+.pill-add .pill-icon { color: var(--muted); }
+.status-stable .pill-icon, .trust-human-reviewed .pill-icon { color: #4cb782; }
+.status-draft .pill-icon { color: #e5b35c; }
+.status-deprecated .pill-icon { color: #e07a7a; }
+.status-deprecated .pill-text { text-decoration: line-through; }
+.trust-machine-confirmed .pill-icon { color: #6ea8ff; }
+.trust-unverified .pill-icon { color: #e5b35c; }
+.muted { color: var(--muted); }
+
+/* ---------- Diagram cards and toolbars ---------- */
+
+.okf-diagram { position: relative; }
+.okf-diagram-view { display: flex; justify-content: center; padding: 20px; overflow-x: auto; }
+/* The pointer stays the normal arrow over a diagram. A double click opens the full view. */
+.okf-diagram, .okf-diagram * { cursor: default; }
+.okf-diagram .tb, .okf-diagram .tb * { cursor: pointer; }
+.okf-diagram-view svg { max-width: 100%; height: auto; }
+.mermaid-error { color: #e07a7a; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; cursor: default; }
+.okf-diagram .card-toolbar { top: 6px; right: 8px; }
+.okf-diagram:hover .card-toolbar { opacity: 1; }
+
+.card-toolbar {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  display: flex; align-items: center; gap: 2px;
+  padding: 3px 4px; border-radius: 999px;
+  background: var(--menu-bg); border: 1px solid var(--menu-border);
+  opacity: 0; transition: opacity 120ms ease;
+}
+.mermaid-card:hover .card-toolbar,
+.code-card:hover .card-toolbar,
+.card-toolbar.visible { opacity: 1; }
+.tb {
+  border: none; background: transparent; color: var(--muted);
+  width: 28px; height: 28px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 500 12px var(--font);
+}
+.tb:hover, .tb.on { background: var(--hover); color: var(--fg); }
+.tb.done { color: #6fd39a; }
+.lang { font-size: 12px; color: var(--muted); padding: 0 8px 0 6px; }
+.sep { width: 1px; height: 16px; background: var(--menu-border); margin: 0 4px; }
+
+
+/* ---------- Full-screen overlay ---------- */
+
+.overlay {
+  position: fixed; inset: 12px; z-index: 50;
+  background: var(--bg); border: 1px solid var(--card-border); border-radius: 12px;
+  box-shadow: 0 0 0 12px var(--bg), 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.overlay { display: flex; overflow: hidden; }
+.overlay .stage { position: relative; flex: 1; overflow: hidden; cursor: grab; }
+.overlay .stage.dragging { cursor: grabbing; }
+.overlay .canvas { transform-origin: 0 0; position: absolute; left: 0; top: 0; }
+/* The zoom buttons sit at the bottom of the stage. The code button bar stays at the top right of the overlay. */
+.overlay-toolbar { top: auto; right: auto; bottom: 18px; left: 50%; transform: translateX(-50%); }
+.overlay-bar { top: 14px; right: 14px; z-index: 5; }
+.code-panel {
+  position: relative; width: min(42%, 520px); display: flex; flex-direction: column;
+  border-left: 1px solid var(--card-border); background: var(--card);
+  border-radius: 0 12px 12px 0;
+}
+.code-panel.collapsed { width: 0; border-left: none; }
+.code-panel.collapsed .code-editor, .code-panel.collapsed .code-status { display: none; }
+.code-editor { flex: 1; display: flex; min-height: 0; padding-top: 56px; }
+.code-editor .gutter {
+  width: 44px; overflow: hidden; text-align: right; padding: 0 12px 0 0;
+  font: 13px/1.65 var(--mono); color: var(--muted); opacity: 0.6; user-select: none;
+}
+.code-editor .gutter span { display: block; }
+.code-editor textarea {
+  flex: 1; resize: none; border: none; outline: none; background: transparent; color: var(--fg);
+  font: 13px/1.65 var(--mono); padding: 0 16px 16px 4px; tab-size: 2; white-space: pre;
+}
+.code-status {
+  display: flex; align-items: center; gap: 8px; padding: 10px 16px;
+  border-top: 1px solid var(--card-border); font-size: 12px; color: var(--muted);
+}
+.status-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #4cb782; }
+.code-status.error .status-dot { background: #e07a7a; }
+.code-status.error .status-text { color: #e07a7a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status-save { margin-left: auto; white-space: nowrap; }
+
+/* ---------- Toasts ---------- */
+
+.toasts { position: fixed; right: 16px; bottom: 16px; z-index: 80; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  display: flex; align-items: center; gap: 10px; min-width: 260px;
+  padding: 10px 8px 10px 14px; border-radius: 10px; font-size: 14px;
+  background: var(--menu-bg); border: 1px solid var(--menu-border); color: var(--fg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); animation: toast-in 160ms ease;
+}
+.toast.leaving { opacity: 0; transform: translateY(6px); transition: all 160ms ease; }
+.toast-icon { display: inline-flex; color: var(--muted); }
+.toast-close { margin-left: auto; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+
+/* ---------- Toasts ---------- */
+
+.toasts { position: fixed; right: 16px; bottom: 16px; z-index: 80; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  display: flex; align-items: center; gap: 10px; min-width: 260px; padding: 10px 8px 10px 14px; border-radius: 10px; font-size: 14px;
+  background: var(--menu-bg); border: 1px solid var(--menu-border); color: var(--fg); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  animation: toast-in 160ms ease;
+}
+.toast.leaving { opacity: 0; transform: translateY(6px); transition: all 160ms ease; }
+.toast-icon { display: inline-flex; color: var(--muted); }
+.toast-close { margin-left: auto; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Rounded boxes in diagrams, like Linear. */
+.okf-diagram-view svg rect.actor,
+.okf-diagram-view svg .node rect,
+.okf-diagram-view svg rect.basic,
+.overlay svg rect.actor,
+.overlay svg .node rect,
+.overlay svg rect.basic { rx: 7px; ry: 7px; }
+.okf-diagram-view svg .cluster rect,
+.overlay svg .cluster rect { rx: 10px; ry: 10px; }
+
+/* Heading outline on the left, like Linear's document outline. */
+.outline { position: fixed; left: 10px; top: 50%; transform: translateY(-50%); z-index: 40; }
+/* The outline panel. Its space to the top and the bottom of the window is the same as its space to the left.
+   The height of the window comes from the page, because 100vh also counts a horizontal scroll bar. */
+.outline-list {
+  display: flex; flex-direction: column; padding: 8px 6px; border-radius: 10px;
+  max-height: calc(var(--okf-viewport-height, 100vh) - 20px); box-sizing: border-box; overflow: hidden;
+}
+/* Only the headings scroll. The filter field stays above them, and the scroll bar never reaches it. */
+.outline-scroll {
+  display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+}
+.outline-item { flex: none; }
+/* The field at the top of the open outline filters the headings. A line separates it from the headings. */
+.outline-search { display: none; position: relative; flex: none; margin: 0 -6px 6px; padding: 0 6px 8px; border-bottom: 1px solid var(--menu-border); }
+.outline.open .outline-search { display: flex; align-items: center; }
+/* A magnifying glass sits inside the field, on the left. */
+.outline-search-icon { position: absolute; left: 15px; top: 8px; display: inline-flex; color: var(--muted); pointer-events: none; }
+.outline-search-icon svg { width: 16px; height: 16px; }
+.outline-search input {
+  flex: 1; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 34px; border-radius: 7px; font: inherit; font-size: 13px; caret-color: var(--fg);
+  color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, transparent); border: 1px solid var(--menu-border); outline: none;
+}
+.outline-search input:focus { border-color: var(--vscode-focusBorder, var(--accent)); }
+.outline-search input::placeholder { color: var(--muted); }
+/* The x on the right of the field removes the text. It shows only when the field has text. */
+.outline-search-clear {
+  position: absolute; right: 10px; top: 4px; display: none; align-items: center; justify-content: center;
+  width: 24px; height: 24px; padding: 0; border: none; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.outline-search-clear:hover { background: var(--hover); color: var(--fg); }
+.outline-search-clear svg { width: 16px; height: 16px; }
+.outline-search.has-text .outline-search-clear { display: inline-flex; }
+.outline-item.filtered-out { display: none; }
+.outline-empty { display: none; padding: 6px 8px; font-size: 13.5px; color: var(--muted); }
+.outline.open .outline-empty.visible { display: block; }
+/* The open outline keeps room for its scroll bar, so the bar never covers the titles. */
+/* The open outline uses the scroll bar of VS Code, the same as the language menu. scrollbar-width would replace it with the plain browser bar.
+   The scroll bar sits at the right edge of the outline, on the background of the outline. */
+.outline.open .outline-scroll { scrollbar-width: auto; scrollbar-gutter: stable; gap: 0; margin-right: -6px; }
+.outline.open .outline-scroll::-webkit-scrollbar-track,
+.outline.open .outline-scroll::-webkit-scrollbar-corner,
+.outline.open .outline-scroll::-webkit-scrollbar { background: transparent; box-shadow: none; }
+/* A long title ends with "…" before the scroll bar. */
+.outline-item .outline-text { flex: 0 1 auto; min-width: 0; }
+.outline-item { display: flex; align-items: center; gap: 10px; height: 14px; color: var(--muted); text-decoration: none !important; }
+.outline-item .dash-box { flex: none; display: flex; justify-content: flex-end; width: 16px; }
+.outline-item .dash { height: 2px; width: 16px; border-radius: 2px; background: var(--card-border); }
+.outline-item.depth-1 .dash { width: 10px; }
+.outline-item.depth-2 .dash { width: 6px; }
+.outline-item.active .dash { background: var(--fg); }
+.outline-text { display: none; text-align: left; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+/* The open outline has the background of the side bar of VS Code or Cursor, where the file explorer is. */
+.outline.open .outline-list { background: var(--vscode-sideBar-background, var(--menu-bg)); border: 1px solid var(--menu-border); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4); }
+.outline.open .outline-item { height: 30px; padding: 0 8px; border-radius: 6px; cursor: pointer; }
+.outline.open .outline-item:hover { background: var(--hover); color: var(--fg); }
+.outline.open .outline-item.active { color: var(--fg); }
+.outline.open .outline-text { display: block; }
+/* While the outline is open, a dark layer covers the whole page and its background, so the outline stands out. */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 39; pointer-events: none;
+  background: rgba(0, 0, 0, 0.45); opacity: 0; transition: opacity 0.25s ease;
+}
+body:has(.outline.open)::after { opacity: 1; }
+.outline.open .dash-box { display: none; }
+.outline.open .outline-item.depth-1 .outline-text { margin-left: 16px; max-width: 244px; }
+.outline.open .outline-item.depth-2 .outline-text { margin-left: 32px; max-width: 228px; }
+
+/* ---------- Fixes for Crepe defaults ---------- */
+
+.milkdown .ProseMirror :not(pre) > code { display: inline; white-space: pre-wrap; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* Code blocks use the card colors instead of the One Dark background. */
+.milkdown .milkdown-code-block .cm-editor,
+.milkdown .milkdown-code-block .cm-gutters { background: var(--code-bg) !important; }
+.milkdown .milkdown-code-block .cm-editor { border-radius: 8px; font-size: 13px; }
+.milkdown .milkdown-code-block .cm-gutters { border-right: none !important; color: var(--muted); }
+.milkdown .milkdown-code-block .cm-activeLine,
+.milkdown .milkdown-code-block .cm-activeLineGutter { background: transparent !important; }
+.milkdown .milkdown-code-block .preview-label { color: var(--muted); font-size: 11px; letter-spacing: 0.04em; }
+
+/* Footnotes: small references in the text and a list of sources at the end. */
+.milkdown .ProseMirror sup[data-type="footnote_reference"] {
+  font-size: 0.7em; color: var(--accent); padding: 0 2px; cursor: default;
+}
+.milkdown .ProseMirror sup[data-type="footnote_reference"]::before { content: "["; }
+.milkdown .ProseMirror sup[data-type="footnote_reference"]::after { content: "]"; }
+.milkdown .ProseMirror dl[data-type="footnote_definition"] {
+  display: flex; gap: 10px; margin: 4px 0; font-size: 13px; color: var(--muted);
+}
+.milkdown .ProseMirror dl[data-type="footnote_definition"]:first-of-type { border-top: 1px solid var(--card-border); padding-top: 14px; margin-top: 28px; }
+.milkdown .ProseMirror dl[data-type="footnote_definition"] dt { color: var(--accent); font-family: var(--mono); font-size: 12px; flex: none; }
+.milkdown .ProseMirror dl[data-type="footnote_definition"] dd { margin: 0; }
+.milkdown .ProseMirror dl[data-type="footnote_definition"] dd p { margin: 0; }
+
+
+/* ===================== Linear look for the Crepe editor ===================== */
+
+.milkdown {
+  --crepe-color-primary: var(--accent);
+  --crepe-color-selected: color-mix(in srgb, var(--accent) 28%, transparent);
+  --crepe-base-font-size: 15px;
+}
+.milkdown .ProseMirror { font-size: 15px; line-height: 1.6; color: var(--fg); }
+.milkdown .ProseMirror p { margin: 0; padding: 1px 0; line-height: 1.6; }
+.milkdown .ProseMirror h1 { font-size: 1.5em; margin: 48px 0 8px; padding: 0; line-height: 1.3; }
+.milkdown .ProseMirror h2 { font-size: 1.25em; margin: 44px 0 6px; padding: 0; line-height: 1.35; }
+.milkdown .ProseMirror h3 { font-size: 1.07em; margin: 32px 0 4px; padding: 0; line-height: 1.4; }
+.milkdown .ProseMirror li { padding: 1px 0; }
+.milkdown .ProseMirror .milkdown-list-item-block .list-item { gap: 6px; }
+.milkdown .ProseMirror .milkdown-list-item-block .label-wrapper { color: var(--muted); }
+.milkdown .ProseMirror blockquote { border-left: 2px solid var(--card-border); padding: 2px 0 2px 14px; margin: 6px 0; color: var(--fg); }
+/* A divider is a 1px line in the border color of diagram cards. The 6px above and below it stay clickable, but are not painted. */
+.milkdown .ProseMirror hr {
+  border: none; box-sizing: border-box; height: 13px; padding: 6px 0; margin: 14px 0;
+  background-color: var(--card-border); background-clip: content-box;
+}
+.milkdown .ProseMirror hr.ProseMirror-selectednode { background-color: var(--accent); background-clip: content-box; }
+/* A selected diagram or code block has a border in the accent color. */
+.milkdown .milkdown-code-block.selected { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+/* The text in a selected diagram is not highlighted. Only the border shows the selection. */
+.milkdown .milkdown-code-block.selected .preview-panel, .milkdown .milkdown-code-block.selected .preview-panel * { user-select: none; }
+.milkdown .milkdown-code-block.selected .preview-panel *::selection { background: transparent; }
+.milkdown .ProseMirror a { color: var(--accent); text-decoration: none; }
+.milkdown .ProseMirror a:hover { text-decoration: underline; }
+.milkdown .ProseMirror :not(pre) > code { background: var(--code-bg); border: 1px solid var(--card-border); color: var(--fg); font-size: 0.85em; }
+.milkdown .ProseMirror ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.milkdown .milkdown-placeholder::before, .milkdown .crepe-placeholder::before { color: var(--faint); }
+
+/* Block handle: small and quiet, like Linear's drag handle. */
+.milkdown .milkdown-block-handle { gap: 0; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+/* The handle shows only when the pointer is near the start of a line, or on the handle itself. */
+body.okf-near-start .milkdown .milkdown-block-handle, .milkdown .milkdown-block-handle:hover, .milkdown .milkdown-block-handle:has(.operation-item.active) { opacity: 1; pointer-events: auto; }
+.milkdown .milkdown-block-handle .operation-item { width: 22px; height: 22px; padding: 2px; border-radius: 5px; }
+.milkdown .milkdown-block-handle .operation-item svg { width: 18px; height: 18px; fill: var(--faint); }
+.milkdown .milkdown-block-handle .operation-item:hover { background: var(--hover); }
+.milkdown .milkdown-block-handle .operation-item:hover svg { fill: var(--muted); }
+
+/* Slash menu. */
+.milkdown .milkdown-slash-menu { background: transparent; box-shadow: none; border-radius: 0; }
+.okf-slash {
+  width: 248px; max-height: 380px; overflow-y: auto; padding: 4px;
+  background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 10px; box-shadow: var(--shadow);
+  font: 13px var(--font); color: var(--fg);
+}
+.okf-slash-item { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 6px; cursor: pointer; }
+.okf-slash-item.active { background: color-mix(in srgb, #fff 7%, var(--menu-bg)); }
+body.vscode-light .okf-slash-item.active { background: color-mix(in srgb, #000 5%, var(--menu-bg)); }
+.okf-slash-icon { display: inline-flex; color: var(--muted); }
+.okf-slash-label { flex: 1; font-size: 13.5px; }
+.okf-slash-hint { color: var(--faint); font-size: 12px; font-family: var(--mono); }
+.okf-slash-sep { height: 1px; background: var(--menu-border); margin: 4px 2px; }
+
+/* Selection toolbar: a compact pill. */
+.milkdown .milkdown-toolbar {
+  background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 999px;
+  box-shadow: var(--shadow); padding: 2px 4px; align-items: center;
+}
+.milkdown .milkdown-toolbar .toolbar-item { width: 28px; height: 28px; margin: 1px; padding: 5px; border-radius: 6px; }
+.milkdown .milkdown-toolbar .toolbar-item svg { width: 18px; height: 18px; color: var(--muted); fill: var(--muted); }
+.milkdown .milkdown-toolbar .toolbar-item:hover { background: var(--hover); }
+.milkdown .milkdown-toolbar .toolbar-item:hover svg { color: var(--fg); fill: var(--fg); }
+.milkdown .milkdown-toolbar .toolbar-item.active svg { color: var(--accent); fill: var(--accent); }
+.milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="block-type"],
+.milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="list-type"] { width: auto; padding: 0 6px; }
+.milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="block-type"] > *,
+.milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="list-type"] > * { display: flex; align-items: center; justify-content: center; gap: 3px; width: auto; height: 100%; color: var(--muted); }
+.milkdown .milkdown-toolbar .toolbar-item .okf-bt-label { display: inline-flex; align-items: center; font: 600 14px var(--font); line-height: 1; color: inherit; }
+.milkdown .milkdown-toolbar .toolbar-item .okf-bt-label sub { font-size: 10px; vertical-align: baseline; position: relative; top: 3px; }
+.milkdown .milkdown-toolbar .toolbar-item .okf-bt-label svg, .milkdown .milkdown-toolbar .toolbar-item .okf-bt-chevron { width: 16px; height: 16px; fill: none; stroke: currentColor; }
+.milkdown .milkdown-toolbar .toolbar-item .okf-bt-chevron { width: 10px; height: 10px; }
+.milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="block-type"]:hover > *, .milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="list-type"]:hover > * { color: var(--fg); }
+.milkdown .milkdown-toolbar .divider { height: 16px; margin: 0 4px; background: var(--menu-border); }
+
+/* Link tooltip. */
+.milkdown .milkdown-link-preview, .milkdown .milkdown-link-edit {
+  background: var(--menu-bg) !important; border: 1px solid var(--menu-border); border-radius: 8px !important; box-shadow: var(--shadow) !important;
+}
+
+/* Tables: a rounded card with thin borders and a header row, like Linear. */
+.milkdown .milkdown-table-block { margin: 10px 0 14px; }
+.milkdown .milkdown-table-block table {
+  border-collapse: separate; border-spacing: 0; width: 100%;
+  border: 1px solid var(--card-border); border-radius: 10px; overflow: hidden;
+}
+.milkdown .milkdown-table-block th,
+.milkdown .milkdown-table-block td {
+  border: none; border-right: 1px solid var(--card-border); border-bottom: 1px solid var(--card-border);
+  padding: 9px 14px; font-size: 14px; vertical-align: top;
+}
+.milkdown .milkdown-table-block tr > :last-child { border-right: none; }
+.milkdown .milkdown-table-block tr:last-child > * { border-bottom: none; }
+.milkdown .milkdown-table-block th { background: var(--card); font-weight: 500; color: var(--fg); }
+.milkdown .milkdown-table-block th p, .milkdown .milkdown-table-block td p { padding: 0; }
+.milkdown .milkdown-table-block th:has(.ProseMirror-selectednode),
+.milkdown .milkdown-table-block td:has(.ProseMirror-selectednode) { outline: 1.5px solid var(--accent-strong); }
+.milkdown .milkdown-table-block .cell-handle {
+  background: var(--accent-strong); box-shadow: none; color: var(--vscode-button-foreground, #fff); cursor: grab;
+}
+.milkdown .milkdown-table-block .cell-handle:hover { background: var(--accent); }
+.milkdown .milkdown-table-block .cell-handle svg { fill: var(--vscode-button-foreground, #fff); }
+.milkdown .milkdown-table-block .cell-handle[data-role="col-drag-handle"] { width: 26px; height: 14px; padding: 0 5px; }
+.milkdown .milkdown-table-block .cell-handle[data-role="row-drag-handle"] { width: 14px; height: 26px; padding: 5px 0; }
+.milkdown .milkdown-table-block .cell-handle .button-group {
+  background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 8px; box-shadow: var(--shadow); top: -44px; padding: 2px;
+}
+.milkdown .milkdown-table-block .cell-handle .button-group button { margin: 1px; padding: 4px; border-radius: 6px; }
+.milkdown .milkdown-table-block .cell-handle .button-group button svg { width: 18px; height: 18px; fill: var(--muted); }
+.milkdown .milkdown-table-block .cell-handle .button-group button:hover { background: var(--hover); border-radius: 6px; }
+.milkdown .milkdown-table-block .cell-handle .button-group button:hover svg { fill: var(--fg); }
+.milkdown .milkdown-table-block .line-handle { background: var(--accent-strong); }
+body.okf-table-drag-home .milkdown .milkdown-table-block .line-handle { visibility: hidden !important; }
+/* No line or plus shows when the pointer is on the edge of a row or a column. The menus insert rows and columns. */
+.milkdown .milkdown-table-block .line-handle[data-display-type="tool"] { display: none !important; }
+.milkdown .milkdown-table-block .line-handle .add-button { background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 6px; }
+.milkdown .milkdown-table-block .line-handle .add-button svg { fill: var(--muted); }
+.milkdown .milkdown-table-block .drag-preview { outline: 1.5px solid var(--accent-strong); background: var(--card); }
+
+/* Code blocks: a card with a quiet header for the language and the buttons. */
+.milkdown .milkdown-code-block {
+  background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 0; margin: 10px 0 14px;
+}
+.milkdown .milkdown-code-block { position: relative; }
+/* The language selector and the copy button sit in a pill at the top right, like the diagram toolbar. */
+.milkdown .milkdown-code-block .tools {
+  position: absolute; top: 10px; right: 10px; z-index: 3; margin: 0; padding: 3px 4px; height: auto; width: auto;
+  display: flex; align-items: center; gap: 2px; border-radius: 999px;
+  background: var(--menu-bg); border: 1px solid var(--menu-border);
+}
+.milkdown .milkdown-code-block .language-picker {
+  font-size: 14px; color: var(--fg); left: auto !important; right: 0 !important; top: calc(100% + 6px) !important;
+  width: 240px; padding: 0 !important; border-radius: 12px; overflow: hidden;
+  background: var(--menu-bg); border: 1px solid var(--menu-border); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.milkdown .milkdown-code-block .tools .language-button {
+  font-size: 13px; font-weight: 400; color: var(--muted); background: transparent !important; margin: 0 !important;
+  padding: 0 6px 0 10px; height: 28px; border-radius: 999px; gap: 4px; align-items: center;
+}
+.milkdown .milkdown-code-block .tools .language-button:hover { background: var(--hover) !important; color: var(--fg); }
+.milkdown .milkdown-code-block .tools .language-button .expand-icon { width: 16px; height: 16px; color: var(--muted); }
+.milkdown .milkdown-code-block .tools .language-button .expand-icon svg { width: 16px; height: 16px; color: var(--muted); fill: none; stroke: currentColor; }
+.milkdown .milkdown-code-block .language-picker .list-wrapper { background: transparent; padding: 0; }
+.milkdown .milkdown-code-block .language-picker .search-box {
+  margin: 0; padding: 12px 14px; border: none; border-bottom: 1px solid var(--menu-border); border-radius: 0;
+  background: transparent; box-shadow: none; display: flex; align-items: center; gap: 8px;
+}
+.milkdown .milkdown-code-block .language-picker .search-box:focus-within { box-shadow: none; outline: none; }
+.milkdown .milkdown-code-block .language-picker .search-input {
+  flex: 1; background: transparent; border: none; outline: none; box-shadow: none; color: var(--fg); font-size: 15px; padding: 0; caret-color: var(--fg);
+}
+.milkdown .milkdown-code-block .language-picker .search-input::placeholder { color: var(--muted); }
+.milkdown .milkdown-code-block .language-picker .search-icon,
+.milkdown .milkdown-code-block .language-picker .clear-icon { display: none; }
+.milkdown .milkdown-code-block .language-picker .language-list { padding: 6px 0; margin: 0; max-height: 320px; }
+.milkdown .milkdown-code-block .language-picker .language-list-item {
+  height: auto; padding: 8px 14px; margin: 0; border-radius: 0; font-size: 15px; font-weight: 400; color: var(--fg); background: transparent;
+}
+.milkdown .milkdown-code-block .language-picker .language-list-item:hover,
+.milkdown .milkdown-code-block .language-picker .language-list-item[aria-selected="true"] { background: var(--hover); }
+.milkdown .milkdown-code-block .tools .tools-button-group { gap: 2px; }
+.milkdown .milkdown-code-block .tools .tools-button-group button {
+  background: transparent; color: var(--muted); font-size: 12px; width: 28px; height: 28px; padding: 0; gap: 0; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.milkdown .milkdown-code-block .tools .tools-button-group button:hover { background: var(--hover); color: var(--fg); }
+.milkdown .milkdown-code-block .tools .tools-button-group button .milkdown-icon { width: 16px; height: 16px; display: flex; }
+.milkdown .milkdown-code-block .tools .tools-button-group button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; }
+/* The pill shows only while the pointer is over the code block or the language list is open. */
+.milkdown .milkdown-code-block .tools { opacity: 0; transition: opacity 120ms ease; }
+.milkdown .milkdown-code-block:hover .tools,
+.milkdown .milkdown-code-block .tools:has(.language-button[data-expanded="true"]) { opacity: 1; }
+.milkdown .milkdown-code-block .cm-editor,
+.milkdown .milkdown-code-block .cm-gutters { background: transparent !important; }
+.milkdown .milkdown-code-block .codemirror-host { padding: 6px 0 8px; }
+/* A short code block is at least as tall as its toolbar pill, so the pill stays inside the block. */
+.milkdown .milkdown-code-block .codemirror-host { min-height: 56px; box-sizing: border-box; }
+.milkdown .milkdown-code-block .cm-content { font: 13px/1.65 var(--mono); }
+.milkdown .milkdown-code-block .cm-gutters { color: var(--faint); }
+.milkdown .milkdown-code-block .preview-panel { margin: 0; }
+.milkdown .milkdown-code-block .preview-divider { border-color: var(--card-border); background: var(--card-border); }
+.milkdown .milkdown-code-block .preview-label { padding: 6px 12px 0; }
+
+/* A diagram card shows only the diagram. Its toolbar appears on hover, like in Linear. */
+.milkdown .milkdown-code-block:has(.okf-diagram):has(.codemirror-host.hidden) .tools { display: none; }
+.milkdown .milkdown-code-block:has(.okf-diagram):has(.codemirror-host.hidden) .preview-label { display: none; }
+.okf-diagram .card-toolbar { top: 10px; right: 10px; }
+
+/*
+ * A diagram shows either the diagram or its code, never both. The code view keeps the toolbar of the
+ * diagram view (copy, code, full screen, delete), and its code button is on. That button switches back.
+ */
+.milkdown .milkdown-code-block:has(.okf-diagram) { position: relative; }
+.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .tools,
+.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .preview-divider,
+.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .preview-label,
+.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .okf-diagram-view { display: none; }
+/* The diagram card has no size in the code view, so its toolbar positions itself against the code block. */
+.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .preview-panel,
+.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .preview,
+.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .okf-diagram { position: static; height: 0; padding: 0; overflow: visible; }
+.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .okf-diagram .card-toolbar { opacity: 1; z-index: 3; }
+.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .okf-diagram .tb[data-action="code"] { background: var(--hover); color: var(--fg); }
+.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .codemirror-host { padding: 14px 0; }
+.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .cm-content { padding-right: 160px; }
+
+/* Mermaid labels use HTML paragraphs. Keep the editor's paragraph spacing out of them. */
+.milkdown .ProseMirror .okf-diagram svg p,
+.overlay svg p { margin: 0; padding: 0; line-height: 1.5; font-size: inherit; }
+
+/* ---------- Editable header ---------- */
+.meta-title[contenteditable], .meta-desc[contenteditable], .field-text[contenteditable] { outline: none; border-radius: 4px; cursor: text; }
+.meta-title:empty::before, .meta-desc:empty::before, .field-text:empty::before { content: attr(data-placeholder); color: var(--faint); }
+.meta-desc { min-height: 1.5em; }
+.pill.editable { cursor: pointer; }
+.pill.editable:hover, .pill.editable:focus-visible { background: color-mix(in srgb, var(--fg) 11%, var(--bg)); outline: none; }
+.pill.editing { background: color-mix(in srgb, var(--fg) 11%, var(--bg)); box-shadow: none; outline: none; }
+.pill-input {
+  border: none; outline: none; box-shadow: none; background: transparent; color: var(--fg); font: inherit; padding: 0; margin: 0; min-width: 4ch; box-sizing: content-box;
+}
+.pill-add-small { padding: 0 8px; }
+.okf-menu {
+  position: absolute; z-index: 100; min-width: 180px; padding: 4px;
+  background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 10px; box-shadow: var(--shadow);
+  font: 13.5px var(--font); color: var(--fg);
+}
+.okf-menu-item { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 6px; cursor: pointer; }
+.okf-menu-item.hover { background: color-mix(in srgb, #fff 7%, var(--menu-bg)); }
+body.vscode-light .okf-menu-item.hover { background: color-mix(in srgb, #000 5%, var(--menu-bg)); }
+.okf-menu-label { flex: 1; }
+.okf-menu-check { color: var(--muted); font-size: 12px; }
+
+/* Menu of the table handles: icons, shortcuts, separators, and sub-menus. */
+.okf-menu-pop { min-width: 200px; user-select: none; }
+.okf-menu-icon { display: inline-flex; flex: none; width: 16px; color: var(--muted); }
+.okf-menu-item.disabled { opacity: 0.4; cursor: default; }
+.okf-menu-sep { height: 1px; margin: 4px 0; background: var(--menu-border); }
+.okf-menu-shortcut { margin-left: 18px; color: var(--faint); font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
+.okf-menu-arrow, .okf-menu-check { display: inline-flex; color: var(--faint); }
+.okf-menu-arrow svg, .okf-menu-check svg { width: 13px; height: 13px; }
+.okf-menu-check { color: var(--muted); }
+
+/* The handle of a column or a row shows three dots. A click opens the menu, so the library's own buttons stay hidden. */
+.milkdown .milkdown-table-block .cell-handle .button-group { display: none !important; }
+.milkdown .milkdown-table-block .cell-handle[data-role="col-drag-handle"] svg,
+.milkdown .milkdown-table-block .cell-handle[data-role="row-drag-handle"] svg { display: none; }
+.milkdown .milkdown-table-block .cell-handle[data-role="col-drag-handle"],
+.milkdown .milkdown-table-block .cell-handle[data-role="row-drag-handle"] {
+  display: flex; align-items: center; justify-content: center; padding: 0; box-sizing: border-box;
+}
+.milkdown .milkdown-table-block .cell-handle[data-role="col-drag-handle"]::before {
+  content: ""; width: 14px; height: 3px;
+  background: radial-gradient(circle, var(--vscode-button-foreground, #fff) 1.5px, transparent 1.7px) 0 0 / 5px 3px repeat-x;
+}
+.milkdown .milkdown-table-block .cell-handle[data-role="row-drag-handle"]::before {
+  content: ""; width: 3px; height: 14px;
+  background: radial-gradient(circle, var(--vscode-button-foreground, #fff) 1.5px, transparent 1.7px) 0 0 / 3px 5px repeat-y;
+}
+
+/* A bar below and beside a table adds a row or a column at the end. */
+.okf-add-bar {
+  position: fixed; z-index: 60; border-radius: 8px; cursor: pointer;
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg));
+}
+.okf-add-bar:hover { background: color-mix(in srgb, var(--fg) 8%, var(--bg)); }
+.okf-add-bar[hidden] { display: none; }
+.okf-add-plus {
+  position: absolute; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;
+  color: var(--muted); transform: translate(-50%, -50%);
+}
+.okf-add-bar:hover .okf-add-plus { color: var(--fg); }
+.okf-add-plus svg { width: 12px; height: 12px; }
+.okf-add-row .okf-add-plus { top: 50%; left: 50%; }
+.okf-add-col .okf-add-plus { left: 50%; top: 50%; }
+
+/* No line shows where a dragged column or row would drop. The table shows its own indicator. */
+body.okf-table-drag .crepe-drop-cursor, body.okf-block-drag .crepe-drop-cursor { display: none !important; }
+/* The line that shows where a dragged heading or divider lands. */
+.okf-drop-line { position: fixed; z-index: 60; height: 2px; border-radius: 2px; background: var(--accent); pointer-events: none; display: none; }
+.okf-add-tip {
+  position: absolute; padding: 6px 10px; border-radius: 8px; white-space: nowrap; pointer-events: none;
+  font: 13px var(--font); color: var(--fg); background: var(--menu-bg); border: 1px solid var(--menu-border);
+}
+.okf-add-row .okf-add-tip { top: calc(100% + 12px); left: 50%; transform: translateX(-50%); }
+.okf-add-col .okf-add-tip { left: calc(100% + 12px); top: 50%; transform: translateY(-50%); }
+.okf-add-col.flip .okf-add-tip { left: auto; right: calc(100% + 12px); }
+
+/* ---------- Lists, drag and drop, table handles ---------- */
+.milkdown .milkdown-list-item-block li .label-wrapper,
+.milkdown .milkdown-list-item-block li .label-wrapper svg { color: var(--muted); fill: var(--muted); }
+
+/* The drop position shows in the accent color of the VS Code theme. */
+.milkdown .crepe-drop-cursor { background-color: var(--accent) !important; opacity: 1; border-radius: 2px; }
+.milkdown .milkdown-block-handle .operation-item.active { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+
+/* A table shows the handle for columns or for rows, never both. The header row shows the column handle. */
+.milkdown .milkdown-table-block[data-okf-axis="row"] .cell-handle[data-role="col-drag-handle"]:not(:has(.button-group[data-show="true"])),
+.milkdown .milkdown-table-block[data-okf-axis="col"] .cell-handle[data-role="row-drag-handle"]:not(:has(.button-group[data-show="true"])) {
+  opacity: 0 !important; pointer-events: none;
+}
+
+/* A list in a table cell looks like a list in the text. */
+.milkdown td .milkdown-list-item-block p { font-size: 15px; line-height: 1.6; padding: 3px 0; }
+/* Cell text has the size of the body text. A list in a cell starts on the same line as the text it replaces:
+   the list rows keep their 30px height, and the list gives back the 3px padding at its top and bottom. */
+.milkdown .milkdown-table-block th p, .milkdown .milkdown-table-block td p { font-size: 15px; line-height: 24px; }
+.milkdown .milkdown-table-block td ul, .milkdown .milkdown-table-block td ol,
+.milkdown .milkdown-table-block th ul, .milkdown .milkdown-table-block th ol { margin: -3px 0 !important; }
+
+/* Tighter rows in lists: each row is 30px high, and the bullet lines up with the text. */
+/* The bullet starts at the top of the first text line, below the 1px top padding of the paragraph. */
+.milkdown .ProseMirror .milkdown-list-item-block li .label-wrapper { height: 24px; margin-top: 1px; }
+/* A number such as "1." sits in the middle of the label, at the same place as a bullet. */
+.milkdown .ProseMirror .milkdown-list-item-block li .label-wrapper .label { height: 24px; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.milkdown .ProseMirror .milkdown-list-item-block { margin: 0; }
+.milkdown .ProseMirror .milkdown-list-item-block li { padding: 0; }
+
+/* The first block starts below the header at the distance that separates two sections.
+   The distance is padding on the editor, so widgets that precede the first block
+   (selection toolbar, block handle) and the block type never change it. */
+.milkdown .ProseMirror { padding-top: 40px !important; }
+.milkdown .ProseMirror > :first-child,
+.milkdown .ProseMirror > .ProseMirror-widget:first-child + *,
+.milkdown .ProseMirror > .ProseMirror-widget:first-child + .ProseMirror-widget + *,
+.milkdown .ProseMirror > .ProseMirror-widget:first-child + .prosemirror-virtual-cursor + *,
+.milkdown .ProseMirror > .prosemirror-virtual-cursor:first-child + *,
+.milkdown .ProseMirror > .prosemirror-virtual-cursor:first-child + .ProseMirror-widget + *,
+.milkdown .ProseMirror > .prosemirror-virtual-cursor:first-child + .prosemirror-virtual-cursor + * { margin-top: 0 !important; }
+#header { margin-bottom: 0; }
+.milkdown .ProseMirror > .prosemirror-virtual-cursor { margin: 0 !important; }
+.milkdown .milkdown-code-block .language-picker:empty { display: none; }
+
+/* Every pop-up with a single row of content is a pill: tooltips, toolbars, the link pop-up and toasts. */
+.okf-add-tip,
+.milkdown .milkdown-toolbar,
+.milkdown .milkdown-link-preview,
+.milkdown .milkdown-link-edit,
+.milkdown .milkdown-table-block .cell-handle .button-group,
+.toast { border-radius: 999px !important; }
+.okf-add-tip { padding: 6px 14px; }
+.milkdown .milkdown-toolbar { padding: 2px 6px; }
+.milkdown .milkdown-toolbar .toolbar-item,
+.milkdown .milkdown-table-block .cell-handle .button-group button,
+.milkdown .milkdown-table-block .cell-handle .button-group button:hover,
+.milkdown .milkdown-link-preview button,
+.milkdown .milkdown-link-edit button { border-radius: 999px; }
+.milkdown .milkdown-table-block .cell-handle .button-group { padding: 2px 6px; }
+.milkdown .milkdown-link-preview, .milkdown .milkdown-link-edit { padding-left: 10px; padding-right: 6px; }
+.toast { padding-left: 16px; }
+
+
+/* An invisible margin around the dashes makes the outline open before the pointer reaches them.
+   It stays left of the block handle, so the handle remains reachable. */
+.outline::before { content: ""; position: absolute; z-index: -1; top: -48px; bottom: -48px; left: -10px; right: -24px; }
+.outline.open::before { right: 0; }
+
+/* A diagram in preview has the page background. Only the raw code view keeps the card color. */
+.milkdown .milkdown-code-block:has(.okf-diagram):has(.codemirror-host.hidden) { background: var(--bg) !important; }
+.milkdown .milkdown-code-block:has(.okf-diagram):has(.codemirror-host.hidden) :is(.preview-panel, .preview, .okf-diagram) { background: transparent !important; }
+
+/* Line numbers sit inside the code block with room on the left, right-aligned, and the code starts after a clear gap. */
+.milkdown .milkdown-code-block .cm-gutters { padding-left: 10px; font: 13px/1.65 var(--mono); }
+.milkdown .milkdown-code-block .cm-lineNumbers .cm-gutterElement { min-width: 26px; box-sizing: border-box; padding: 0 6px 0 0; text-align: right; font: inherit; }
+.milkdown .milkdown-code-block .cm-foldGutter { display: none; }
+.milkdown .milkdown-code-block .cm-content { padding-left: 0; }
+
+/* The text cursor has the text color, so it is easy to see. */
+/* The cursor shows only while the editor has the focus. */
+.milkdown .ProseMirror-focused { --prosemirror-virtual-cursor-color: var(--fg) !important; }
+.milkdown .ProseMirror, .meta [contenteditable], #header [contenteditable] { caret-color: var(--fg); }
+.milkdown .milkdown-code-block .cm-cursor, .milkdown .milkdown-code-block .cm-dropCursor { border-left-color: var(--fg) !important; }
+
+/* Every editable value has the text color. Only the field labels are gray, because they cannot be edited. */
+.meta-desc, .field-text, .field-value, .field-value .pill { color: var(--fg); }
+
+/* Text after a table, a code block or a diagram starts 22px below it, like in Linear. */
+.milkdown .milkdown-table-block, .milkdown .milkdown-code-block { margin-bottom: 22px !important; }
+
+/* A quote has no background, also when it is selected. A white bar on the left marks it. */
+.milkdown .ProseMirror blockquote,
+.milkdown .ProseMirror blockquote.ProseMirror-selectednode,
+.milkdown .ProseMirror blockquote p { background: transparent !important; }
+.milkdown .ProseMirror blockquote { border-left: none; padding: 0 0 0 18px; margin: 6px 0; outline: none; }
+.milkdown .ProseMirror blockquote::before { width: 3px; top: 3px; bottom: 3px; left: 0; background: var(--fg); border-radius: 2px; }
+
+/* A table or a code block below a heading starts where the first letters of a text line would start. */
+.milkdown .ProseMirror > :is(h1, h2, h3) + :is(.milkdown-table-block, .milkdown-code-block),
+.milkdown .ProseMirror > :is(h1, h2, h3) + .ProseMirror-widget + :is(.milkdown-table-block, .milkdown-code-block) { margin-top: 18px !important; }
+
+/* Only one control shows at a time. While a bar that adds a row or a column shows, the table handles and the block handle are hidden. */
+body.okf-add-bar-on .milkdown .milkdown-table-block .cell-handle,
+body.okf-add-bar-on .milkdown .milkdown-block-handle { opacity: 0 !important; pointer-events: none !important; transition: none !important; }
+
+/* The "Add row" tooltip sits next to the plus, inside the space between the table and the next block, so it never covers text. */
+.okf-add-row .okf-add-tip { top: 50%; left: calc(100% + 8px); transform: translateY(-50%); padding: 3px 10px; font-size: 12px; line-height: 14px; }
+
+/* The handles that move a column or a row are gray. */
+.milkdown .milkdown-table-block .cell-handle { background: color-mix(in srgb, var(--fg) 28%, var(--bg)) !important; }
+.milkdown .milkdown-table-block .cell-handle:hover { background: color-mix(in srgb, var(--fg) 42%, var(--bg)) !important; }
+.milkdown .milkdown-table-block .cell-handle[data-role="col-drag-handle"]::before {
+  background: radial-gradient(circle, var(--fg) 1.5px, transparent 1.7px) 0 0 / 5px 3px repeat-x;
+}
+.milkdown .milkdown-table-block .cell-handle[data-role="row-drag-handle"]::before {
+  background: radial-gradient(circle, var(--fg) 1.5px, transparent 1.7px) 0 0 / 3px 5px repeat-y;
+}
+
+/* Selected cells show one outline around the selection, not a lighter background. */
+.milkdown .milkdown-table-block .selectedCell::after { background-color: transparent !important; opacity: 0 !important; }
+.okf-cell-outline { position: fixed; z-index: 5; pointer-events: none; border: 1.5px solid var(--accent-strong); box-sizing: border-box; }
+.okf-cell-outline[hidden] { display: none; }
+body.okf-table-drag .okf-cell-outline { display: none; }
+
+/* A quote has the same space above and below it. The space is padding, so it does not merge with the margin of a heading above. */
+.milkdown .ProseMirror blockquote { margin: 0 !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+.milkdown .ProseMirror blockquote::before { top: 9px; bottom: 9px; }
+.milkdown .ProseMirror:not(.ProseMirror-focused) .prosemirror-virtual-cursor { display: none !important; }
+
+/* Document header: the title has the size of a level 1 heading, and a thin line separates the header from the body text. */
+.meta-title { font-size: 22.5px; line-height: 1.3; letter-spacing: -0.01em; margin-bottom: 8px; }
+#header { padding-bottom: 26px; border-bottom: 1px solid var(--card-border); }
+.milkdown .ProseMirror { padding-top: 32px !important; }
+
+/* Header fields: the browser caret is hidden, and a cursor like the one in the editor body blinks in its place. */
+#header [contenteditable]:not(.cm-content) { caret-color: transparent !important; }
+.okf-header-caret { position: fixed; z-index: 6; pointer-events: none; border-left: 2px solid var(--fg); transform: translate(-1px); }
+.okf-header-caret.blink { animation: prosemirror-virtual-cursor-blink 1s linear infinite; animation-delay: 0.5s; }
+#header[hidden] { display: none; }
+
+/* Link field: a pill at the place of the toolbar, with a close button and, once a link is typed, a save button. */
+body.okf-link-editing .milkdown-toolbar, body.okf-link-editing .milkdown-link-preview { visibility: hidden !important; }
+.okf-link-pill {
+  position: fixed; z-index: 20; display: flex; align-items: center; gap: 2px; box-sizing: border-box; padding: 0 6px 0 16px;
+  background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 999px; box-shadow: var(--shadow); font-family: var(--font);
+}
+.okf-link-pill input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--fg); font: inherit; font-size: 14px; padding: 0; }
+.okf-link-pill input::placeholder { color: var(--faint); }
+.okf-link-pill button {
+  width: 28px; height: 28px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px;
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.okf-link-pill button:hover { background: var(--hover); color: var(--fg); }
+.okf-link-pill button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; }
+.okf-link-pill:not(.has-value) .okf-link-confirm { display: none; }
+
+/*
+ * Static view: the page shows the document as static HTML until the editor is ready.
+ * The editor is built out of view below it and replaces it in one step.
+ */
+#app:has(> .okf-static) { position: relative; }
+/* A click on a link in the static view would open the link in the webview, so the static view takes no clicks. */
+.okf-static { pointer-events: none; }
+#app:has(> .okf-static) > .milkdown:not(.okf-static) { position: absolute; left: 0; right: 0; visibility: hidden; pointer-events: none; }
+.okf-static .cm-editor { position: relative; display: flex; flex-direction: column; }
+.okf-static .cm-scroller { display: flex; align-items: flex-start; overflow-x: auto; }
+.okf-static .cm-gutters { flex-shrink: 0; display: flex; }
+.okf-static .cm-gutter { display: flex; flex-direction: column; flex-shrink: 0; }
+.okf-static .cm-content { flex-grow: 2; flex-shrink: 0; display: block; white-space: pre; box-sizing: border-box; margin: 0; padding: 4px 0; }
+.okf-static .cm-line { display: block; padding: 0 2px 0 6px; }
+.okf-static .okf-static-pending { min-height: 220px; }
+.okf-static .cm-gutters { min-width: 46px; box-sizing: border-box; }
+.okf-static .cm-gutter { padding: 4px 0; }
+
+/* A heading after a table or a code block starts closer to it, because the bar that adds a row already adds space. */
+.milkdown .ProseMirror > :is(.milkdown-table-block, .milkdown-code-block) + :is(h1, h2, h3) { margin-top: 34px; }
+
+/* A click on the six-dot handle marks only the text of a block. The block highlight stays hidden while the selection changes. */
+body.okf-handle-select-text .milkdown .ProseMirror .ProseMirror-selectednode { background: transparent !important; outline: none !important; box-shadow: none !important; }
+body.okf-handle-select-text .milkdown .ProseMirror .ProseMirror-selectednode::selection,
+body.okf-handle-select-text .milkdown .ProseMirror .ProseMirror-selectednode *::selection { background: transparent !important; }
+
+/* ---------- Collapsible sections ---------- */
+
+/* The toolbar button draws its icon with lines only. It shows only while the selection is in a heading. */
+.milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="collapsible"] svg { fill: none !important; }
+body:not(.okf-selection-in-heading) .milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="collapsible"] { display: none; }
+
+/* A collapsible heading and the blocks of its section move one step to the right. The triangle sits in that step. */
+.milkdown .ProseMirror .okf-indented { margin-left: var(--okf-indent) !important; }
+.milkdown .ProseMirror .okf-hidden { display: none !important; }
+.milkdown .ProseMirror .okf-toggle-block { position: relative; }
+
+/* The open or close button: a small triangle with a light circle behind it on hover. */
+.milkdown .ProseMirror .okf-toggle {
+  position: absolute; left: -26px; top: 50%; width: 22px; height: 22px; margin-top: -11px;
+  display: grid; place-items: center; border-radius: 999px; color: var(--muted); cursor: pointer; user-select: none;
+  transition: background 0.12s, transform 0.12s;
+}
+/* In a heading, the button is centered on the first line of the heading text. */
+.milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) > .okf-toggle { top: 0.65em; }
+.milkdown .ProseMirror .okf-toggle:hover { background: color-mix(in srgb, var(--fg) 12%, var(--bg)); color: var(--fg); }
+.milkdown .ProseMirror .okf-toggle svg { transition: transform 0.12s; }
+.milkdown .ProseMirror .okf-toggle.closed svg { transform: rotate(-90deg); }
+
+/* The pill above a triangle that opens or closes every section. */
+.okf-toggle-all {
+  position: fixed; z-index: 70; height: 24px; padding: 0 10px; border-radius: 999px; white-space: nowrap;
+  background: var(--menu-bg); border: 1px solid var(--menu-border); box-shadow: var(--shadow);
+  color: var(--fg); font: 12px var(--font); cursor: pointer;
+}
+.okf-toggle-all:hover { background: color-mix(in srgb, var(--fg) 12%, var(--menu-bg)); }
+.okf-toggle-all[hidden] { display: none; }
+
+/* Placeholder of the empty first line of a section. */
+.milkdown .ProseMirror .okf-section-placeholder::before {
+  content: attr(data-okf-placeholder); position: absolute; color: var(--faint); pointer-events: none; font-weight: 400;
+}
+.milkdown .ProseMirror .okf-section-placeholder { position: relative; }
+.milkdown .ProseMirror .okf-section-placeholder.crepe-placeholder::before { content: attr(data-okf-placeholder); }
+
+/* The formatting toolbar hides while a closed section hides the selected text. */
+body.okf-toolbar-hidden .milkdown .milkdown-toolbar { visibility: hidden !important; }
+
+/* Checklists: a ticked box is as bright as the text, and the text of a ticked item turns gray. Unticked items keep the normal look. */
+.milkdown .milkdown-list-item-block li .label-wrapper .label.checked,
+.milkdown .milkdown-list-item-block li .label-wrapper .label.checked svg { color: var(--fg); fill: var(--fg); }
+.milkdown .milkdown-list-item-block li:has(> .label-wrapper .label.checked) > .children > .content-dom > p { color: var(--muted); }
+.milkdown .milkdown-list-item-block li:has(> .label-wrapper .label.checked) > .children > .content-dom > p a { color: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
+
+/* The formatting toolbar stays above the bars that add a row or a column to a table. */
+.milkdown .milkdown-toolbar { z-index: 65; }
+
+/* The label below a control. It appears after a short delay, and at once when the pointer moves to the next control. */
+.okf-tooltip {
+  position: fixed; z-index: 1000; pointer-events: none; display: none; align-items: center; gap: 8px;
+  padding: 4px 8px; border-radius: 6px; white-space: nowrap; font-size: 11.5px; line-height: 16px;
+  background: var(--menu-bg); border: 1px solid var(--menu-border); color: var(--fg); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.okf-tooltip.visible { display: flex; }
+.okf-tooltip .key { color: var(--muted); }
+
+/* The find bar at the top of the page. Cmd+F (Ctrl+F) opens it. */
+.okf-find {
+  position: fixed; z-index: 75; top: 12px; right: 16px; width: 380px; max-width: calc(100vw - 32px); height: 40px; box-sizing: border-box;
+  display: none; align-items: center; gap: 2px; padding: 0 6px 0 12px; border-radius: 10px;
+  background: var(--menu-bg); border: 1px solid var(--menu-border); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+.okf-find.open { display: flex; }
+.okf-find-icon { display: inline-flex; color: var(--muted); margin-right: 8px; }
+.okf-find input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: var(--fg); font: inherit; font-size: 14px; padding: 0; }
+.okf-find input::placeholder { color: var(--muted); }
+.okf-find-count { color: var(--muted); font-size: 12px; white-space: nowrap; margin: 0 6px; }
+.okf-find.empty .okf-find-count { color: var(--vscode-errorForeground, #f48771); }
+.okf-find .tb { color: var(--muted); }
+.okf-find .tb:hover { color: var(--fg); }
+/* Matches in the document have only a frame, so the text stays easy to read. The frame of the current match is brighter. */
+.milkdown .ProseMirror .okf-find-match { border-radius: 3px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.milkdown .ProseMirror .okf-find-match.current { box-shadow: 0 0 0 1.5px var(--accent); }
