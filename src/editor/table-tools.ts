@@ -385,7 +385,6 @@ function setupSelectionOutline(root: HTMLElement): void {
   outline.className = "okf-cell-outline";
   outline.hidden = true;
   document.body.append(outline);
-  const radius = 10;
 
   const update = (): void => {
     const cells = Array.from(root.querySelectorAll<HTMLElement>(".milkdown-table-block .selectedCell"));
@@ -398,7 +397,11 @@ function setupSelectionOutline(root: HTMLElement): void {
     const top = Math.min(...rects.map((r) => r.top));
     const right = Math.max(...rects.map((r) => r.right));
     const bottom = Math.max(...rects.map((r) => r.bottom));
-    const table = cells[0].closest("table")?.getBoundingClientRect();
+    const tableEl = cells[0].closest("table");
+    const table = tableEl?.getBoundingClientRect();
+    // The outline lies inside the table border, so its round corner is the table radius minus that border (concentric corners, see DESIGN.md).
+    const style = tableEl ? getComputedStyle(tableEl) : null;
+    const radius = style ? Math.max(0, parseFloat(style.borderTopLeftRadius) - parseFloat(style.borderTopWidth)) : 0;
     // A corner of the outline is round where it meets a round corner of the table.
     const near = (a: number, b: number): boolean => Math.abs(a - b) < 2;
     const corner = (x: number, tx: number, y: number, ty: number): string => (table && near(x, tx) && near(y, ty) ? `${radius}px` : "0");
