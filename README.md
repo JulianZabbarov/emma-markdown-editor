@@ -58,3 +58,5 @@ The code has these parts:
 - `src/sync.ts` splits a doc into header and body and finds the smallest text change. It has no VS Code dependency and is tested.
 - `src/header.ts` parses the YAML header and renders the properties panel. It is tested.
 - `src/editor/` runs inside the editor webview. It uses [Milkdown Crepe](https://milkdown.dev) for the WYSIWYG editing and Mermaid for the diagrams.
+
+UI changes follow the design rules in [DESIGN.md](DESIGN.md), such as concentric corner radii.

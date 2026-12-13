@@ -21,6 +21,22 @@
   --shadow: 0 4px 24px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(0, 0, 0, 0.4);
   --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --mono: "Berkeley Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /*
+   * Corner radii. Nested rounded shapes are concentric: inner radius = outer radius - gap,
+   * where the gap is the padding plus the border between the two edges. See DESIGN.md.
+   * Containers derive their radius from their content, never the other way round.
+   */
+  --border-w: 1px;
+  --radius-item: 6px;                 /* a row in a menu, a field, a small button */
+  --menu-pad: 4px;                    /* space between a menu edge and its rows */
+  --radius-menu: calc(var(--radius-item) + var(--menu-pad) + var(--border-w)); /* 11px */
+  --outline-pad: 6px;                 /* space between the outline panel edge and its rows */
+  --radius-outline: calc(var(--radius-item) + var(--outline-pad) + var(--border-w)); /* 13px */
+  --radius-card: 10px;                /* code blocks and tables in the text */
+  --radius-card-inner: calc(var(--radius-card) - var(--border-w)); /* content flush with a card border */
+  --radius-overlay: 12px;
+  --radius-pill: 999px;               /* one-row pop-ups and the round buttons inside them */
 }
 
 body.vscode-light,
@@ -86,8 +102,8 @@ body {
 .milkdown .ProseMirror code {
   font-size: 0.86em; background: var(--code-bg); border: 1px solid var(--card-border); border-radius: 4px; padding: 1px 5px;
 }
-.milkdown .ProseMirror table { border-radius: 10px; }
-.milkdown .milkdown-code-block { border: 1px solid var(--card-border); border-radius: 10px; background: var(--card); }
+.milkdown .ProseMirror table { border-radius: var(--radius-card); }
+.milkdown .milkdown-code-block { border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--card); }
 .milkdown .milkdown-code-block .preview { background: transparent; }
 
 /* ---------- Header panel ---------- */
@@ -157,7 +173,7 @@ a.pill:hover, .pill-add:hover { background: color-mix(in srgb, var(--fg) 11%, va
 .card-toolbar {
   position: absolute; top: 10px; right: 10px; z-index: 2;
   display: flex; align-items: center; gap: 2px;
-  padding: 3px 4px; border-radius: 999px;
+  padding: 3px; border-radius: var(--radius-pill);
   background: var(--menu-bg); border: 1px solid var(--menu-border);
   opacity: 0; transition: opacity 120ms ease;
 }
@@ -180,7 +196,7 @@ a.pill:hover, .pill-add:hover { background: color-mix(in srgb, var(--fg) 11%, va
 
 .overlay {
   position: fixed; inset: 12px; z-index: 50;
-  background: var(--bg); border: 1px solid var(--card-border); border-radius: 12px;
+  background: var(--bg); border: 1px solid var(--card-border); border-radius: var(--radius-overlay);
   box-shadow: 0 0 0 12px var(--bg), 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 .overlay { display: flex; overflow: hidden; }
@@ -193,7 +209,7 @@ a.pill:hover, .pill-add:hover { background: color-mix(in srgb, var(--fg) 11%, va
 .code-panel {
   position: relative; width: min(42%, 520px); display: flex; flex-direction: column;
   border-left: 1px solid var(--card-border); background: var(--card);
-  border-radius: 0 12px 12px 0;
+  border-radius: 0 calc(var(--radius-overlay) - var(--border-w)) calc(var(--radius-overlay) - var(--border-w)) 0;
 }
 .code-panel.collapsed { width: 0; border-left: none; }
 .code-panel.collapsed .code-editor, .code-panel.collapsed .code-status { display: none; }
@@ -259,7 +275,7 @@ a.pill:hover, .pill-add:hover { background: color-mix(in srgb, var(--fg) 11%, va
 /* The outline panel. Its space to the top and the bottom of the window is the same as its space to the left.
    The height of the window comes from the page, because 100vh also counts a horizontal scroll bar. */
 .outline-list {
-  display: flex; flex-direction: column; padding: 8px 6px; border-radius: 10px;
+  display: flex; flex-direction: column; padding: var(--outline-pad); border-radius: var(--radius-outline);
   max-height: calc(var(--okf-viewport-height, 100vh) - 20px); box-sizing: border-box; overflow: hidden;
 }
 /* Only the headings scroll. The filter field stays above them, and the scroll bar never reaches it. */
@@ -269,13 +285,13 @@ a.pill:hover, .pill-add:hover { background: color-mix(in srgb, var(--fg) 11%, va
 }
 .outline-item { flex: none; }
 /* The field at the top of the open outline filters the headings. A line separates it from the headings. */
-.outline-search { display: none; position: relative; flex: none; margin: 0 -6px 6px; padding: 0 6px 8px; border-bottom: 1px solid var(--menu-border); }
+.outline-search { display: none; position: relative; flex: none; margin: 0 calc(-1 * var(--outline-pad)) 6px; padding: 0 var(--outline-pad) 8px; border-bottom: 1px solid var(--menu-border); }
 .outline.open .outline-search { display: flex; align-items: center; }
 /* A magnifying glass sits inside the field, on the left. */
 .outline-search-icon { position: absolute; left: 15px; top: 8px; display: inline-flex; color: var(--muted); pointer-events: none; }
 .outline-search-icon svg { width: 16px; height: 16px; }
 .outline-search input {
-  flex: 1; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 34px; border-radius: 7px; font: inherit; font-size: 13px; caret-color: var(--fg);
+  flex: 1; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 34px; border-radius: var(--radius-item); font: inherit; font-size: 13px; caret-color: var(--fg);
   color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, transparent); border: 1px solid var(--menu-border); outline: none;
 }
 .outline-search input:focus { border-color: var(--vscode-focusBorder, var(--accent)); }
@@ -283,7 +299,7 @@ a.pill:hover, .pill-add:hover { background: color-mix(in srgb, var(--fg) 11%, va
 /* The x on the right of the field removes the text. It shows only when the field has text. */
 .outline-search-clear {
   position: absolute; right: 10px; top: 4px; display: none; align-items: center; justify-content: center;
-  width: 24px; height: 24px; padding: 0; border: none; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer;
+  width: 24px; height: 24px; padding: 0; border: none; border-radius: calc(var(--radius-item) - 4px); background: transparent; color: var(--muted); cursor: pointer;
 }
 .outline-search-clear:hover { background: var(--hover); color: var(--fg); }
 .outline-search-clear svg { width: 16px; height: 16px; }
@@ -309,7 +325,7 @@ a.pill:hover, .pill-add:hover { background: color-mix(in srgb, var(--fg) 11%, va
 .outline-text { display: none; text-align: left; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
 /* The open outline has the background of the side bar of VS Code or Cursor, where the file explorer is. */
 .outline.open .outline-list { background: var(--vscode-sideBar-background, var(--menu-bg)); border: 1px solid var(--menu-border); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4); }
-.outline.open .outline-item { height: 30px; padding: 0 8px; border-radius: 6px; cursor: pointer; }
+.outline.open .outline-item { height: 30px; padding: 0 8px; border-radius: var(--radius-item); cursor: pointer; }
 .outline.open .outline-item:hover { background: var(--hover); color: var(--fg); }
 .outline.open .outline-item.active { color: var(--fg); }
 .outline.open .outline-text { display: block; }
@@ -330,7 +346,7 @@ body:has(.outline.open)::after { opacity: 1; }
 /* Code blocks use the card colors instead of the One Dark background. */
 .milkdown .milkdown-code-block .cm-editor,
 .milkdown .milkdown-code-block .cm-gutters { background: var(--code-bg) !important; }
-.milkdown .milkdown-code-block .cm-editor { border-radius: 8px; font-size: 13px; }
+.milkdown .milkdown-code-block .cm-editor { border-radius: var(--radius-card-inner); font-size: 13px; }
 .milkdown .milkdown-code-block .cm-gutters { border-right: none !important; color: var(--muted); }
 .milkdown .milkdown-code-block .cm-activeLine,
 .milkdown .milkdown-code-block .cm-activeLineGutter { background: transparent !important; }
@@ -396,11 +412,11 @@ body.okf-near-start .milkdown .milkdown-block-handle, .milkdown .milkdown-block-
 /* Slash menu. */
 .milkdown .milkdown-slash-menu { background: transparent; box-shadow: none; border-radius: 0; }
 .okf-slash {
-  width: 248px; max-height: 380px; overflow-y: auto; padding: 4px;
-  background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 10px; box-shadow: var(--shadow);
+  width: 248px; max-height: 380px; overflow-y: auto; padding: var(--menu-pad);
+  background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: var(--radius-menu); box-shadow: var(--shadow);
   font: 13px var(--font); color: var(--fg);
 }
-.okf-slash-item { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 6px; cursor: pointer; }
+.okf-slash-item { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: var(--radius-item); cursor: pointer; }
 .okf-slash-item.active { background: color-mix(in srgb, #fff 7%, var(--menu-bg)); }
 body.vscode-light .okf-slash-item.active { background: color-mix(in srgb, #000 5%, var(--menu-bg)); }
 .okf-slash-icon { display: inline-flex; color: var(--muted); }
@@ -438,7 +454,7 @@ body.vscode-light .okf-slash-item.active { background: color-mix(in srgb, #000 5
 .milkdown .milkdown-table-block { margin: 10px 0 14px; }
 .milkdown .milkdown-table-block table {
   border-collapse: separate; border-spacing: 0; width: 100%;
-  border: 1px solid var(--card-border); border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--card-border); border-radius: var(--radius-card); overflow: hidden;
 }
 .milkdown .milkdown-table-block th,
 .milkdown .milkdown-table-block td {
@@ -475,18 +491,18 @@ body.okf-table-drag-home .milkdown .milkdown-table-block .line-handle { visibili
 
 /* Code blocks: a card with a quiet header for the language and the buttons. */
 .milkdown .milkdown-code-block {
-  background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 0; margin: 10px 0 14px;
+  background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-card); padding: 0; margin: 10px 0 14px;
 }
 .milkdown .milkdown-code-block { position: relative; }
 /* The language selector and the copy button sit in a pill at the top right, like the diagram toolbar. */
 .milkdown .milkdown-code-block .tools {
-  position: absolute; top: 10px; right: 10px; z-index: 3; margin: 0; padding: 3px 4px; height: auto; width: auto;
+  position: absolute; top: 10px; right: 10px; z-index: 3; margin: 0; padding: 3px; height: auto; width: auto;
   display: flex; align-items: center; gap: 2px; border-radius: 999px;
   background: var(--menu-bg); border: 1px solid var(--menu-border);
 }
 .milkdown .milkdown-code-block .language-picker {
   font-size: 14px; color: var(--fg); left: auto !important; right: 0 !important; top: calc(100% + 6px) !important;
-  width: 240px; padding: 0 !important; border-radius: 12px; overflow: hidden;
+  width: 240px; padding: 0 !important; border-radius: var(--radius-menu); overflow: hidden;
   background: var(--menu-bg); border: 1px solid var(--menu-border); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 .milkdown .milkdown-code-block .tools .language-button {
@@ -576,11 +592,11 @@ body.okf-table-drag-home .milkdown .milkdown-table-block .line-handle { visibili
 }
 .pill-add-small { padding: 0 8px; }
 .okf-menu {
-  position: absolute; z-index: 100; min-width: 180px; padding: 4px;
-  background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 10px; box-shadow: var(--shadow);
+  position: absolute; z-index: 100; min-width: 180px; padding: var(--menu-pad);
+  background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: var(--radius-menu); box-shadow: var(--shadow);
   font: 13.5px var(--font); color: var(--fg);
 }
-.okf-menu-item { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 6px; cursor: pointer; }
+.okf-menu-item { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: var(--radius-item); cursor: pointer; }
 .okf-menu-item.hover { background: color-mix(in srgb, #fff 7%, var(--menu-bg)); }
 body.vscode-light .okf-menu-item.hover { background: color-mix(in srgb, #000 5%, var(--menu-bg)); }
 .okf-menu-label { flex: 1; }
@@ -694,15 +710,26 @@ body.okf-table-drag .crepe-drop-cursor, body.okf-block-drag .crepe-drop-cursor {
 .milkdown .milkdown-table-block .cell-handle .button-group,
 .toast { border-radius: 999px !important; }
 .okf-add-tip { padding: 6px 14px; }
-.milkdown .milkdown-toolbar { padding: 2px 6px; }
+/* A round button in a pill is concentric only when the gap is the same on every side: 1px border + 2px padding + 1px margin. */
+.milkdown .milkdown-toolbar { padding: 2px; }
 .milkdown .milkdown-toolbar .toolbar-item,
 .milkdown .milkdown-table-block .cell-handle .button-group button,
 .milkdown .milkdown-table-block .cell-handle .button-group button:hover,
 .milkdown .milkdown-link-preview button,
 .milkdown .milkdown-link-edit button { border-radius: 999px; }
 .milkdown .milkdown-table-block .cell-handle .button-group { padding: 2px 6px; }
-.milkdown .milkdown-link-preview, .milkdown .milkdown-link-edit { padding-left: 10px; padding-right: 6px; }
-.toast { padding-left: 16px; }
+.milkdown .milkdown-link-preview > .link-preview,
+.milkdown .milkdown-link-edit > .link-edit { border-radius: var(--radius-pill); background: transparent; }
+.milkdown .milkdown-link-preview > .link-preview > .link-icon,
+.milkdown .milkdown-link-preview > .link-preview > .button,
+.milkdown .milkdown-link-edit > .link-edit > .button { border-radius: var(--radius-pill); }
+/* The 24px buttons sit 4px + 1px border from the edge of the 34px pill on every side, so their circles share its center. */
+.milkdown .milkdown-link-preview { padding: 0 4px; }
+.milkdown .milkdown-link-preview > .link-preview { padding: 4px 0; }
+.milkdown .milkdown-link-edit { padding: 0 4px 0 10px; }
+.milkdown .milkdown-link-edit > .link-edit { padding-right: 0; }
+/* The close button keeps the gap it has to the top and bottom (10px + 1px border) on the right too. */
+.toast { padding-left: 16px; padding-right: 10px; }
 
 
 /* An invisible margin around the dashes makes the outline open before the pointer reaches them.
@@ -785,7 +812,7 @@ body.okf-table-drag .okf-cell-outline { display: none; }
 /* Link field: a pill at the place of the toolbar, with a close button and, once a link is typed, a save button. */
 body.okf-link-editing .milkdown-toolbar, body.okf-link-editing .milkdown-link-preview { visibility: hidden !important; }
 .okf-link-pill {
-  position: fixed; z-index: 20; display: flex; align-items: center; gap: 2px; box-sizing: border-box; padding: 0 6px 0 16px;
+  position: fixed; z-index: 20; display: flex; align-items: center; gap: 2px; box-sizing: border-box; padding: 0 3px 0 16px;
   background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 999px; box-shadow: var(--shadow); font-family: var(--font);
 }
 .okf-link-pill input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--fg); font: inherit; font-size: 14px; padding: 0; }
@@ -884,10 +911,11 @@ body.okf-toolbar-hidden .milkdown .milkdown-toolbar { visibility: hidden !import
 .okf-tooltip.visible { display: flex; }
 .okf-tooltip .key { color: var(--muted); }
 
-/* The find bar at the top of the page. Cmd+F (Ctrl+F) opens it. */
+/* The find bar at the top of the page. Cmd+F (Ctrl+F) opens it. It is a one-row pop-up, so a pill;
+   its round buttons sit 6px from the edge (5px padding + 1px border) on the top, bottom and right. */
 .okf-find {
   position: fixed; z-index: 75; top: 12px; right: 16px; width: 380px; max-width: calc(100vw - 32px); height: 40px; box-sizing: border-box;
-  display: none; align-items: center; gap: 2px; padding: 0 6px 0 12px; border-radius: 10px;
+  display: none; align-items: center; gap: 2px; padding: 0 5px 0 14px; border-radius: var(--radius-pill);
   background: var(--menu-bg); border: 1px solid var(--menu-border); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
 }
 .okf-find.open { display: flex; }
