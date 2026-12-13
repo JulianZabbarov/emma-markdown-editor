@@ -40,6 +40,10 @@ Open a Markdown file. Then use one of these:
 - Run **OKF: Open Editor** to open it in place of the text editor.
 - Right-click the file tab and select **Reopen Editor With... > OKF Editor**. There you can also make it the default editor for `*.md` files.
 
+### emmy
+
+emmy is a small pixel em square that sleeps in the bottom right corner of the editor. Click it and it wakes up, reads its book for a few seconds and falls asleep again. It is white on dark themes and black on light themes. To turn it off, right-click it and select **Deactivate emmy**, or turn off the setting **emmy: Mascot Enabled** (`emmy.mascot.enabled`). The command **emmy: Show or Hide the Mascot** turns it on and off.
+
 ## Develop
 
 | Command | What it does |

@@ -15,7 +15,12 @@ type WebviewMessage =
   | { type: "diagram"; theme: string; source: string; svg: string }
   | { type: "edit"; text: string }
   | { type: "openLink"; href: string }
-  | { type: "copy"; text: string };
+  | { type: "copy"; text: string }
+  | { type: "mascot"; enabled: boolean };
+
+/** The setting that shows or hides emmy, the mascot in the corner of the editor. */
+const MASCOT_SETTING = "emmy.mascot.enabled";
+const mascotEnabled = (): boolean => vscode.workspace.getConfiguration().get<boolean>(MASCOT_SETTING, true);
 
 /** The most diagrams that the cache keeps, and the largest SVG it keeps, in characters. */
 const CACHE_ENTRIES = 60;
@@ -116,7 +121,7 @@ class OkfEditorProvider implements vscode.CustomTextEditorProvider {
       {
         header: renderHeaderHtml(head),
         body: renderStaticBody(body, (source) => cached[source]),
-        initial: { text, theme, diagrams: cached },
+        initial: { text, theme, diagrams: cached, mascot: mascotEnabled() },
       },
     );
   }
@@ -136,7 +141,13 @@ class OkfEditorProvider implements vscode.CustomTextEditorProvider {
       if (document.getText() === fromWebview) return;
       send("update");
     });
-    panel.onDidDispose(() => changeSub.dispose());
+    const configSub = vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration(MASCOT_SETTING)) void panel.webview.postMessage({ type: "mascot", enabled: mascotEnabled() });
+    });
+    panel.onDidDispose(() => {
+      changeSub.dispose();
+      configSub.dispose();
+    });
 
     panel.webview.onDidReceiveMessage(async (message: WebviewMessage) => {
       switch (message.type) {
@@ -156,6 +167,16 @@ class OkfEditorProvider implements vscode.CustomTextEditorProvider {
           return;
         case "copy":
           await vscode.env.clipboard.writeText(message.text);
+          return;
+        case "mascot":
+          await setMascotEnabled(message.enabled);
+          if (!message.enabled) {
+            const choice = await vscode.window.showInformationMessage(
+              "emmy is turned off. You can turn it back on with the setting “emmy: Mascot Enabled”.",
+              "Undo",
+            );
+            if (choice === "Undo") await setMascotEnabled(true);
+          }
           return;
       }
     });
@@ -192,6 +213,11 @@ class OkfEditorProvider implements vscode.CustomTextEditorProvider {
   }
 }
 
+/** Shows or hides emmy in every editor. */
+async function setMascotEnabled(enabled: boolean): Promise<void> {
+  await vscode.workspace.getConfiguration().update(MASCOT_SETTING, enabled, vscode.ConfigurationTarget.Global);
+}
+
 /** Activates the extension: registers the custom editor and the commands that open it. */
 export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
@@ -211,6 +237,7 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.commands.registerCommand("okfPreview.open", open(vscode.ViewColumn.Beside)),
     vscode.commands.registerCommand("okfPreview.openHere", open(vscode.ViewColumn.Active)),
+    vscode.commands.registerCommand("emmy.toggleMascot", () => setMascotEnabled(!mascotEnabled())),
   );
 }
 
