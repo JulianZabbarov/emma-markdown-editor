@@ -7,6 +7,7 @@ import { renderHeaderHtml } from "./header";
 import { buildPage } from "./page";
 import { mermaidSources, renderStaticBody } from "./static-view";
 import { minimalChange, splitDocument } from "./sync";
+import { chatCommands } from "./chat-selection";
 
 const VIEW_TYPE = "emma.editor";
 
@@ -17,7 +18,8 @@ type WebviewMessage =
   | { type: "openLink"; href: string }
   | { type: "copy"; text: string }
   | { type: "mascot"; enabled: boolean }
-  | { type: "review"; baseline: string | null; text?: string };
+  | { type: "review"; baseline: string | null; text?: string }
+  | { type: "addToChat"; start: number; end: number };
 
 /** The setting that shows or hides emma, the mascot in the corner of the editor. */
 const MASCOT_SETTING = "emma.mascot.enabled";
@@ -26,6 +28,68 @@ const mascotEnabled = (): boolean => vscode.workspace.getConfiguration().get<boo
 /** The setting that turns the review of changes from outside the editor, such as an agent's edits, on or off. */
 const REVIEW_SETTING = "emma.review.enabled";
 const reviewEnabled = (): boolean => vscode.workspace.getConfiguration().get<boolean>(REVIEW_SETTING, true);
+
+/** The setting with the command that adds a selection to the agent chat. Empty: emma picks the chat it finds. */
+const CHAT_COMMAND_SETTING = "emma.chat.command";
+
+/** The emma editor that has the focus, or was the last to have it. */
+let activePanel: vscode.WebviewPanel | undefined;
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** True for a tab that shows a document in the text editor. */
+const isTextTab = (tab: vscode.Tab, uri: vscode.Uri): boolean =>
+  tab.input instanceof vscode.TabInputText && tab.input.uri.toString() === uri.toString();
+
+/** Returns the commands that can add the selection to a chat, best first, from those that exist. */
+async function availableChatCommands(): Promise<string[]> {
+  const claudeTabOpen = vscode.window.tabGroups.all.some((group) =>
+    group.tabs.some((tab) => tab.input instanceof vscode.TabInputWebview && /claude/i.test(tab.input.viewType)),
+  );
+  const wanted = chatCommands({
+    appName: vscode.env.appName,
+    configured: vscode.workspace.getConfiguration().get<string>(CHAT_COMMAND_SETTING, ""),
+    claudeTabOpen,
+    claudeInstalled: Boolean(vscode.extensions.getExtension("anthropic.claude-code")),
+    copilotInstalled: Boolean(vscode.extensions.getExtension("GitHub.copilot-chat")),
+  });
+  const existing = new Set(await vscode.commands.getCommands(true));
+  return wanted.filter((command) => existing.has(command));
+}
+
+/**
+ * Adds lines of a document to the agent chat. The chat commands take the selection of the active text editor,
+ * so the document opens in a text editor for a moment, with the lines selected, and the emma editor comes back after.
+ */
+async function addToChat(document: vscode.TextDocument, panel: vscode.WebviewPanel, start: number, end: number): Promise<void> {
+  const last = Math.min(Math.max(start, end), document.lineCount - 1);
+  const first = Math.min(Math.max(0, start), last);
+  const range = new vscode.Range(first, 0, last, document.lineAt(last).text.length);
+  const [command] = await availableChatCommands();
+  if (!command) {
+    const where = vscode.workspace.asRelativePath(document.uri);
+    const mention = `@${where}#L${first + 1}${last > first ? `-${last + 1}` : ""}`;
+    await vscode.env.clipboard.writeText(mention);
+    void vscode.window.showInformationMessage(`No agent chat was found. ${mention} is on the clipboard.`);
+    return;
+  }
+  const column = panel.viewColumn ?? vscode.ViewColumn.Active;
+  const group = () => vscode.window.tabGroups.all.find((g) => g.viewColumn === column);
+  const wasOpen = group()?.tabs.some((tab) => isTextTab(tab, document.uri)) ?? false;
+  await vscode.window.showTextDocument(document, { viewColumn: column, selection: range, preview: true, preserveFocus: false });
+  try {
+    await vscode.commands.executeCommand(command);
+    // Some chats read the selection a moment after the command returns.
+    await wait(250);
+  } catch (err) {
+    void vscode.window.showWarningMessage(`emma could not add the selection to the chat (${command}): ${String(err)}`);
+  } finally {
+    const tab = group()?.tabs.find((t) => isTextTab(t, document.uri));
+    if (tab && !wasOpen) await vscode.window.tabGroups.close(tab, true);
+    // The emma editor comes back to the front, and the focus stays in the chat.
+    panel.reveal(column, true);
+  }
+}
 
 /**
  * The review state of one document, shared by all editors of the document.
@@ -164,7 +228,12 @@ class EmmaEditorProvider implements vscode.CustomTextEditorProvider {
       if (e.affectsConfiguration(MASCOT_SETTING)) void panel.webview.postMessage({ type: "mascot", enabled: mascotEnabled() });
       if (e.affectsConfiguration(REVIEW_SETTING) && !reviewEnabled() && state.baseline !== undefined) this.setBaseline(document, undefined);
     });
+    if (panel.active) activePanel = panel;
+    panel.onDidChangeViewState(() => {
+      if (panel.active) activePanel = panel;
+    });
     panel.onDidDispose(() => {
+      if (activePanel === panel) activePanel = undefined;
       configSub.dispose();
       state.panels.delete(panel);
       if (!state.panels.size) state.dispose();
@@ -196,6 +265,9 @@ class EmmaEditorProvider implements vscode.CustomTextEditorProvider {
           return;
         case "copy":
           await vscode.env.clipboard.writeText(message.text);
+          return;
+        case "addToChat":
+          await addToChat(document, panel, message.start, message.end);
           return;
         case "mascot":
           await setMascotEnabled(message.enabled);
@@ -310,6 +382,11 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("emma.open", open(vscode.ViewColumn.Beside)),
     vscode.commands.registerCommand("emma.openHere", open(vscode.ViewColumn.Active)),
     vscode.commands.registerCommand("emma.toggleMascot", () => setMascotEnabled(!mascotEnabled())),
+    // The editor sends the selected lines back, as for Cmd+L.
+    vscode.commands.registerCommand("emma.addSelectionToChat", () => {
+      if (activePanel) void activePanel.webview.postMessage({ type: "addToChat" });
+      else void vscode.window.showInformationMessage("Select text in an emma editor first.");
+    }),
   );
 }
 
