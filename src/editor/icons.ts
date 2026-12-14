@@ -38,5 +38,11 @@ export const ICONS = {
   alignLeft: svg('<path d="M3 4h10M3 7h6M3 10h10M3 13h6"/>'),
   alignCenter: svg('<path d="M3 4h10M5 7h6M3 10h10M5 13h6"/>'),
   alignRight: svg('<path d="M3 4h10M7 7h6M3 10h10M7 13h6"/>'),
+  open: svg('<path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5M11.5 9.5v2a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h2"/>'),
+  pencil: svg('<path d="M10.2 3.3a1.6 1.6 0 0 1 2.3 0l.2.2a1.6 1.6 0 0 1 0 2.3L6 12.5l-3.3.8.8-3.3z"/><path d="m9.2 4.3 2.5 2.5"/>'),
+  unlink: svg('<path d="M6.8 4.2 7.9 3.1a2.9 2.9 0 0 1 4.1 4.1l-1.1 1.1M9.2 11.8l-1.1 1.1A2.9 2.9 0 0 1 4 8.8l1.1-1.1M3 3l10 10"/>'),
+  globe: svg('<circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c1.6 1.6 2.3 3.4 2.3 5.5S9.6 11.9 8 13.5C6.4 11.9 5.7 10.1 5.7 8S6.4 4.1 8 2.5z"/>'),
+  file: svg('<path d="M9 2.5H5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 5 13.5h6a1.5 1.5 0 0 0 1.5-1.5V6z"/><path d="M9 2.5V6h3.5M6 9h4M6 11h2.5"/>'),
+  hash: svg('<path d="M6.3 2.5 5.2 13.5M10.8 2.5 9.7 13.5M3 6h10.5M2.5 10H13"/>'),
   info: svg('<circle cx="8" cy="8" r="5.5"/><path d="M8 7.3v3.2"/><circle cx="8" cy="5.2" r=".6" fill="currentColor"/>'),
 };

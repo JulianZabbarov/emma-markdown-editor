@@ -37,7 +37,7 @@ import { sectionDrag } from "./section-drag";
 import { headingBackspaceKeymap } from "./heading-backspace";
 import { handleOffset, handlePlacement, setupBlockHandle } from "./block-handle";
 import { setupHeaderCaret } from "./header-caret";
-import { setupLinkPill } from "./link-pill";
+import { revealAnchor, setupLinkPill } from "./link-pill";
 import { setupTooltips } from "./tooltip";
 import { findPlugin, setupFind } from "./find";
 import { setupTableTools } from "./table-tools";
@@ -438,7 +438,7 @@ async function createEditor(markdown: string): Promise<void> {
   setupHandleVisibility(app);
   setupPlusMenu(app, (fn) => (crepe ? crepe.editor.action(fn) : undefined));
   setupBlockHandle((fn) => (crepe ? crepe.editor.action(fn) : undefined));
-  setupLinkPill((fn) => (crepe ? crepe.editor.action(fn) : undefined));
+  setupLinkPill((fn) => (crepe ? crepe.editor.action(fn) : undefined), app);
   setupTooltips();
   setupFind((fn) => (crepe ? crepe.editor.action((ctx) => fn(ctx.get(editorViewCtx))) : undefined));
 }
@@ -770,17 +770,7 @@ app.addEventListener(
 
 // ---------- Links ----------
 
-// Cmd+click (Ctrl+click) opens a link: other docs open in the editor, web links open in the browser.
-app.addEventListener(
-  "click",
-  (e) => {
-    const link = (e.target as HTMLElement).closest("a[href]") as HTMLAnchorElement | null;
-    if (!link) return;
-    e.preventDefault();
-    if (e.metaKey || e.ctrlKey) vscode.postMessage({ type: "openLink", href: link.getAttribute("href") ?? "" });
-  },
-  true,
-);
+// Links in the text: see link-pill.ts. Links in the header open with a plain click.
 headerEl.addEventListener("click", (e) => {
   const link = (e.target as HTMLElement).closest("a[data-href]") as HTMLElement | null;
   if (!link) return;
@@ -807,9 +797,14 @@ const review = setupReview({
 });
 
 window.addEventListener("message", (event: MessageEvent) => {
-  const msg = event.data as { type: string; text?: string; enabled?: boolean; baseline?: string | null };
+  const msg = event.data as { type: string; text?: string; enabled?: boolean; baseline?: string | null; anchor?: string };
   if ((msg.type === "init" || msg.type === "update") && typeof msg.text === "string") enqueue(msg.text, msg.baseline);
   if (msg.type === "mascot") showMascot(msg.enabled === true);
+  // A link from another document points to a heading here. It scrolls into view once the text is in the editor.
+  if (msg.type === "reveal" && typeof msg.anchor === "string") {
+    const anchor = msg.anchor;
+    receiving = receiving.then(() => revealAnchor((fn) => (crepe ? crepe.editor.action(fn) : undefined), anchor));
+  }
   // The command "emma: Add Selection to Chat" asks for the selection.
   if (msg.type === "addToChat") addSelectionToChat(document.activeElement);
 });

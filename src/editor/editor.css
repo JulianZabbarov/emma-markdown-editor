@@ -448,11 +448,6 @@ body.vscode-light .emma-slash-item.active { background: color-mix(in srgb, #000 
 .milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="block-type"]:hover > *, .milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="list-type"]:hover > * { color: var(--fg); }
 .milkdown .milkdown-toolbar .divider { height: 16px; margin: 0 4px; background: var(--menu-border); }
 
-/* Link tooltip. */
-.milkdown .milkdown-link-preview, .milkdown .milkdown-link-edit {
-  background: var(--menu-bg) !important; border: 1px solid var(--menu-border); border-radius: 8px !important; box-shadow: var(--shadow) !important;
-}
-
 /* Tables: a rounded card with thin borders and a header row, like Linear. */
 .milkdown .milkdown-table-block { margin: 10px 0 14px; }
 .milkdown .milkdown-table-block table {
@@ -708,8 +703,6 @@ body.emma-table-drag .crepe-drop-cursor, body.emma-block-drag .crepe-drop-cursor
 /* Every pop-up with a single row of content is a pill: tooltips, toolbars, the link pop-up and toasts. */
 .emma-add-tip,
 .milkdown .milkdown-toolbar,
-.milkdown .milkdown-link-preview,
-.milkdown .milkdown-link-edit,
 .milkdown .milkdown-table-block .cell-handle .button-group,
 .toast { border-radius: 999px !important; }
 .emma-add-tip { padding: 6px 14px; }
@@ -717,20 +710,8 @@ body.emma-table-drag .crepe-drop-cursor, body.emma-block-drag .crepe-drop-cursor
 .milkdown .milkdown-toolbar { padding: 2px; }
 .milkdown .milkdown-toolbar .toolbar-item,
 .milkdown .milkdown-table-block .cell-handle .button-group button,
-.milkdown .milkdown-table-block .cell-handle .button-group button:hover,
-.milkdown .milkdown-link-preview button,
-.milkdown .milkdown-link-edit button { border-radius: 999px; }
+.milkdown .milkdown-table-block .cell-handle .button-group button:hover { border-radius: 999px; }
 .milkdown .milkdown-table-block .cell-handle .button-group { padding: 2px 6px; }
-.milkdown .milkdown-link-preview > .link-preview,
-.milkdown .milkdown-link-edit > .link-edit { border-radius: var(--radius-pill); background: transparent; }
-.milkdown .milkdown-link-preview > .link-preview > .link-icon,
-.milkdown .milkdown-link-preview > .link-preview > .button,
-.milkdown .milkdown-link-edit > .link-edit > .button { border-radius: var(--radius-pill); }
-/* The 24px buttons sit 4px + 1px border from the edge of the 34px pill on every side, so their circles share its center. */
-.milkdown .milkdown-link-preview { padding: 0 4px; }
-.milkdown .milkdown-link-preview > .link-preview { padding: 4px 0; }
-.milkdown .milkdown-link-edit { padding: 0 4px 0 10px; }
-.milkdown .milkdown-link-edit > .link-edit { padding-right: 0; }
 /* The close button keeps the gap it has to the top and bottom (10px + 1px border) on the right too. */
 .toast { padding-left: 16px; padding-right: 10px; }
 
@@ -812,21 +793,50 @@ body.emma-table-drag .emma-cell-outline { display: none; }
 .emma-header-caret.blink { animation: prosemirror-virtual-cursor-blink 1s linear infinite; animation-delay: 0.5s; }
 #header[hidden] { display: none; }
 
-/* Link field: a pill at the place of the toolbar, with a close button and, once a link is typed, a save button. */
-body.emma-link-editing .milkdown-toolbar, body.emma-link-editing .milkdown-link-preview { visibility: hidden !important; }
+/* Crepe's link preview is replaced by the link pill below. */
+.milkdown .milkdown-link-preview { display: none !important; }
+
+/*
+ * Link pill: a small pill above a link with its target and the buttons open, edit, copy and remove.
+ * The 24px buttons sit 4px + 1px border from the edge of the 34px pill on every side, so their circles share its center.
+ */
 .emma-link-pill {
-  position: fixed; z-index: 20; display: flex; align-items: center; gap: 2px; box-sizing: border-box; padding: 0 3px 0 16px;
-  background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 999px; box-shadow: var(--shadow); font-family: var(--font);
+  position: fixed; z-index: 20; display: flex; align-items: center; gap: 2px; box-sizing: border-box; height: 34px; padding: 4px;
+  background: var(--menu-bg); border: var(--border-w) solid var(--menu-border); border-radius: var(--radius-pill); box-shadow: var(--shadow);
+  font-family: var(--font); opacity: 0; transform: translateY(2px); transition: opacity 0.12s, transform 0.12s;
 }
-.emma-link-pill input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--fg); font: inherit; font-size: 14px; padding: 0; }
-.emma-link-pill input::placeholder { color: var(--faint); }
-.emma-link-pill button {
-  width: 28px; height: 28px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px;
-  background: transparent; color: var(--muted); cursor: pointer;
+.emma-link-pill[hidden] { display: none; }
+.emma-link-pill.visible { opacity: 1; transform: none; }
+.emma-link-pill button, .emma-link-field button {
+  height: 24px; min-width: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0;
+  border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); cursor: pointer; font: inherit;
 }
-.emma-link-pill button:hover { background: var(--hover); color: var(--fg); }
-.emma-link-pill button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; }
-.emma-link-pill:not(.has-value) .emma-link-confirm { display: none; }
+.emma-link-pill button:hover, .emma-link-field button:hover { background: color-mix(in srgb, var(--fg) 10%, var(--menu-bg)); color: var(--fg); }
+.emma-link-pill svg, .emma-link-field svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; }
+/* The target is a text button: a click on it edits the link. */
+.emma-link-pill .emma-link-target { padding: 0 10px 0 6px; max-width: 220px; color: var(--fg); }
+.emma-link-pill .emma-link-kind { display: inline-flex; color: var(--muted); }
+.emma-link-pill .emma-link-kind svg { width: 14px; height: 14px; }
+.emma-link-pill .emma-link-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.emma-link-pill .emma-link-open { margin-left: 2px; position: relative; }
+.emma-link-pill .emma-link-open::before {
+  content: ""; position: absolute; left: -3px; top: 5px; bottom: 5px; width: var(--border-w); background: var(--menu-border); pointer-events: none;
+}
+
+/* Link field: a pill at the place of the toolbar or of the link pill, with a close button and, once the link changed, a save button. */
+body.emma-link-editing .milkdown-toolbar { visibility: hidden !important; }
+.emma-link-field {
+  position: fixed; z-index: 20; display: flex; align-items: center; gap: 2px; box-sizing: border-box; padding: 4px 4px 4px 14px;
+  background: var(--menu-bg); border: var(--border-w) solid var(--menu-border); border-radius: var(--radius-pill); box-shadow: var(--shadow); font-family: var(--font);
+}
+.emma-link-field input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--fg); font: inherit; font-size: 13px; padding: 0; }
+.emma-link-field input::placeholder { color: var(--faint); }
+/* The buttons fill the height inside the 4px + 1px border gap, so they stay concentric with the field at any height. */
+.emma-link-field button { height: 100%; aspect-ratio: 1; }
+.emma-link-field:not(.has-value) .emma-link-confirm { display: none; }
+
+/* With Cmd (Ctrl) held, links show that a click opens them. */
+body.emma-mod-down .milkdown .ProseMirror a[href] { cursor: pointer; text-decoration: underline; }
 
 /*
  * Static view: the page shows the document as static HTML until the editor is ready.

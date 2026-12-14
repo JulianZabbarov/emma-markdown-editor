@@ -8,6 +8,7 @@ import { buildPage } from "./page";
 import { mermaidSources, renderStaticBody } from "./static-view";
 import { minimalChange, splitDocument } from "./sync";
 import { chatCommands } from "./chat-selection";
+import { linkKind, splitLink } from "./links";
 
 const VIEW_TYPE = "emma.editor";
 
@@ -168,6 +169,10 @@ class DiagramCache {
 class EmmaEditorProvider implements vscode.CustomTextEditorProvider {
   private preload: string[] | undefined;
   private readonly documents = new Map<string, DocumentState>();
+  /** Editors whose page has loaded and can take messages. */
+  private readonly readyPanels = new WeakSet<vscode.WebviewPanel>();
+  /** Headings to scroll to once a document that a link opened is ready, by document URI. */
+  private readonly pendingReveal = new Map<string, string>();
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -244,6 +249,8 @@ class EmmaEditorProvider implements vscode.CustomTextEditorProvider {
         case "ready":
           if (message.theme) this.diagrams.theme = message.theme;
           send("init");
+          this.readyPanels.add(panel);
+          this.flushReveal(document.uri.toString());
           return;
         case "diagram":
           this.diagrams.set(message.theme, message.source, message.svg);
@@ -336,24 +343,67 @@ class EmmaEditorProvider implements vscode.CustomTextEditorProvider {
     if (!applied) void vscode.window.showWarningMessage("The emma editor could not write the change to the file.");
   }
 
+  /**
+   * Opens a link from a document: web links in the browser, Markdown files in emma, other files in
+   * their default editor. A heading after `#` scrolls into view in emma, `#L12` selects a line in a text file.
+   */
   private async openLink(document: vscode.TextDocument, href: string): Promise<void> {
-    if (/^[a-z][a-z0-9+.-]*:/i.test(href)) {
+    const kind = linkKind(href);
+    if (kind === "web") {
       await vscode.env.openExternal(vscode.Uri.parse(href));
       return;
     }
-    if (href.startsWith("#") || href === "") return;
-    const [file] = href.split("#");
-    const decoded = decodeURIComponent(file);
+    // Headings in the same document are handled by the editor.
+    if (kind === "anchor" || href === "") return;
+    const { file, anchor } = splitLink(href);
     const folder = vscode.workspace.getWorkspaceFolder(document.uri);
-    const target =
-      decoded.startsWith("/") && folder ? path.join(folder.uri.fsPath, decoded) : path.resolve(path.dirname(document.uri.fsPath), decoded);
-    try {
-      await vscode.workspace.fs.stat(vscode.Uri.file(target));
-      const viewType = target.endsWith(".md") ? VIEW_TYPE : "default";
-      await vscode.commands.executeCommand("vscode.openWith", vscode.Uri.file(target), viewType);
-    } catch {
-      void vscode.window.showInformationMessage(`This document does not exist yet: ${decoded}`);
+    const resolved = file.startsWith("/") && folder ? path.join(folder.uri.fsPath, file) : path.resolve(path.dirname(document.uri.fsPath), file);
+    // A link to a document may leave out ".md".
+    const candidates = path.extname(resolved) ? [resolved] : [resolved, `${resolved}.md`];
+    let target: vscode.Uri | undefined;
+    for (const candidate of candidates) {
+      try {
+        const stat = await vscode.workspace.fs.stat(vscode.Uri.file(candidate));
+        if (stat.type & vscode.FileType.File) {
+          target = vscode.Uri.file(candidate);
+          break;
+        }
+        if (stat.type & vscode.FileType.Directory) {
+          await vscode.commands.executeCommand("revealInExplorer", vscode.Uri.file(candidate));
+          return;
+        }
+      } catch {
+        // Try the next candidate.
+      }
     }
+    if (!target) {
+      void vscode.window.showInformationMessage(`This document does not exist yet: ${file}`);
+      return;
+    }
+    if (/\.(md|markdown)$/i.test(target.fsPath)) {
+      if (anchor) this.pendingReveal.set(target.toString(), anchor);
+      await vscode.commands.executeCommand("vscode.openWith", target, VIEW_TYPE);
+      this.flushReveal(target.toString());
+      return;
+    }
+    const line = /^L(\d+)/.exec(anchor);
+    if (line) {
+      const position = new vscode.Position(Math.max(0, Number(line[1]) - 1), 0);
+      await vscode.window.showTextDocument(target, { selection: new vscode.Range(position, position) });
+      return;
+    }
+    await vscode.commands.executeCommand("vscode.openWith", target, "default");
+  }
+
+  /** Sends a heading that a link points to to the editors of a document that are ready for it. */
+  private flushReveal(key: string): void {
+    const anchor = this.pendingReveal.get(key);
+    if (!anchor) return;
+    const panels = [...(this.documents.get(key)?.panels ?? [])].filter((panel) => this.readyPanels.has(panel));
+    const panel = panels.find((p) => p.active) ?? panels[0];
+    if (!panel) return;
+    this.pendingReveal.delete(key);
+    void panel.webview.postMessage({ type: "reveal", anchor });
   }
 }
 
