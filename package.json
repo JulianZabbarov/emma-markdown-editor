@@ -19,8 +19,7 @@
   ],
   "main": "./dist/extension.js",
   "activationEvents": [
-    "onLanguage:markdown",
-    "onCustomEditor:okf.editor"
+    "onLanguage:markdown"
   ],
   "contributes": {
     "commands": [
