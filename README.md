@@ -1,4 +1,4 @@
-# OKF Markdown Editor
+# Emma Markdown Editor
 
 A WYSIWYG editor for Markdown files in VS Code and Cursor. You edit the doc as it looks, like in Word, Notion or Linear. The editor writes plain Markdown back to the file.
 
