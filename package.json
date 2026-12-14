@@ -85,6 +85,11 @@
           "type": "boolean",
           "default": false,
           "description": "Show emma, the small pixel mascot that sleeps in the bottom right corner of the editor. Click it to wake it up, right-click it to turn it off."
+        },
+        "emma.review.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show changes that come from outside the editor, such as edits by an AI agent in Cursor or VS Code, as a word-level diff that you can accept or reject change by change."
         }
       }
     }

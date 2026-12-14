@@ -16,11 +16,33 @@ type WebviewMessage =
   | { type: "edit"; text: string }
   | { type: "openLink"; href: string }
   | { type: "copy"; text: string }
-  | { type: "mascot"; enabled: boolean };
+  | { type: "mascot"; enabled: boolean }
+  | { type: "review"; baseline: string | null; text?: string };
 
 /** The setting that shows or hides emma, the mascot in the corner of the editor. */
 const MASCOT_SETTING = "emma.mascot.enabled";
 const mascotEnabled = (): boolean => vscode.workspace.getConfiguration().get<boolean>(MASCOT_SETTING, false);
+
+/** The setting that turns the review of changes from outside the editor, such as an agent's edits, on or off. */
+const REVIEW_SETTING = "emma.review.enabled";
+const reviewEnabled = (): boolean => vscode.workspace.getConfiguration().get<boolean>(REVIEW_SETTING, true);
+
+/**
+ * The review state of one document, shared by all editors of the document.
+ * When a change comes from outside the editor (an agent, another editor, a tool), the text before
+ * the change becomes the baseline. The editor then shows the difference and lets the user accept
+ * or reject each change. Accepting moves the baseline forward, rejecting writes the old text back.
+ */
+interface DocumentState {
+  /** The text before the changes that wait for review, or undefined when nothing waits. */
+  baseline?: string;
+  /** The text of the document after the last change that this state saw. */
+  lastText: string;
+  /** The last text that an editor of the document wrote. A change to exactly this text came from emma. */
+  fromEmma?: string;
+  panels: Set<vscode.WebviewPanel>;
+  dispose(): void;
+}
 
 /** The most diagrams that the cache keeps, and the largest SVG it keeps, in characters. */
 const CACHE_ENTRIES = 60;
@@ -81,6 +103,7 @@ class DiagramCache {
 /** Connects one Markdown document to one editor webview. */
 class EmmaEditorProvider implements vscode.CustomTextEditorProvider {
   private preload: string[] | undefined;
+  private readonly documents = new Map<string, DocumentState>();
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -132,21 +155,19 @@ class EmmaEditorProvider implements vscode.CustomTextEditorProvider {
     panel.webview.options = { enableScripts: true, localResourceRoots: [media] };
     panel.webview.html = this.page(panel, document.getText());
 
-    // The last text that the webview sent. A change to exactly this text came from the webview.
-    let fromWebview: string | undefined;
-    const send = (type: "init" | "update") => void panel.webview.postMessage({ type, text: document.getText() });
+    const state = this.documentState(document);
+    state.panels.add(panel);
+    const send = (type: "init" | "update") =>
+      void panel.webview.postMessage({ type, text: document.getText(), baseline: state.baseline ?? null });
 
-    const changeSub = vscode.workspace.onDidChangeTextDocument((e) => {
-      if (e.document.uri.toString() !== document.uri.toString() || e.contentChanges.length === 0) return;
-      if (document.getText() === fromWebview) return;
-      send("update");
-    });
     const configSub = vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration(MASCOT_SETTING)) void panel.webview.postMessage({ type: "mascot", enabled: mascotEnabled() });
+      if (e.affectsConfiguration(REVIEW_SETTING) && !reviewEnabled() && state.baseline !== undefined) this.setBaseline(document, undefined);
     });
     panel.onDidDispose(() => {
-      changeSub.dispose();
       configSub.dispose();
+      state.panels.delete(panel);
+      if (!state.panels.size) state.dispose();
     });
 
     panel.webview.onDidReceiveMessage(async (message: WebviewMessage) => {
@@ -159,8 +180,16 @@ class EmmaEditorProvider implements vscode.CustomTextEditorProvider {
           this.diagrams.set(message.theme, message.source, message.svg);
           return;
         case "edit":
-          fromWebview = message.text;
+          state.fromEmma = message.text;
           await this.applyText(document, message.text);
+          return;
+        case "review":
+          // A rejected change writes the old text back first, then the review continues from the new baseline.
+          if (typeof message.text === "string") {
+            state.fromEmma = message.text;
+            await this.applyText(document, message.text);
+          }
+          this.setBaseline(document, message.baseline ?? undefined);
           return;
         case "openLink":
           await this.openLink(document, message.href);
@@ -180,6 +209,49 @@ class EmmaEditorProvider implements vscode.CustomTextEditorProvider {
           return;
       }
     });
+  }
+
+  /** Returns the review state of a document, and starts to follow its changes the first time. */
+  private documentState(document: vscode.TextDocument): DocumentState {
+    const key = document.uri.toString();
+    const existing = this.documents.get(key);
+    if (existing) return existing;
+    const sub = vscode.workspace.onDidChangeTextDocument((e) => {
+      if (e.document.uri.toString() !== key || e.contentChanges.length === 0) return;
+      const text = document.getText();
+      if (text === state.fromEmma) {
+        state.lastText = text;
+      } else {
+        // A change from outside the editor: the text before it is the baseline of the review.
+        if (state.baseline === undefined && reviewEnabled()) state.baseline = state.lastText;
+        state.lastText = text;
+      }
+      if (state.baseline === text) state.baseline = undefined;
+      this.broadcast(state, text);
+    });
+    const state: DocumentState = {
+      lastText: document.getText(),
+      panels: new Set(),
+      dispose: () => {
+        sub.dispose();
+        this.documents.delete(key);
+      },
+    };
+    this.documents.set(key, state);
+    return state;
+  }
+
+  /** Sends the text and the review baseline to every editor of a document. */
+  private broadcast(state: DocumentState, text: string): void {
+    for (const panel of state.panels) void panel.webview.postMessage({ type: "update", text, baseline: state.baseline ?? null });
+  }
+
+  /** Sets the baseline of a review, after the user accepted or rejected changes. */
+  private setBaseline(document: vscode.TextDocument, baseline: string | undefined): void {
+    const state = this.documentState(document);
+    const text = document.getText();
+    state.baseline = baseline === text ? undefined : baseline;
+    this.broadcast(state, text);
   }
 
   /** Writes the new text to the document. Only the changed part is replaced. */

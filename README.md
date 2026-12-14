@@ -71,6 +71,10 @@ The extension registers its editor as a default editor for `*.md` files. If Mark
 
 From then on every `.md` file opens in the editor. To open a file as text once, right-click its tab and select **Reopen Editor With... > Text Editor**. To go back to the text editor for all files, remove the entry or set it to `"default"`. To apply the setting to one project only, put the same entry in `.vscode/settings.json` of that project.
 
+### Review agent changes
+
+When an AI agent in Cursor or VS Code (or any other tool) changes a file that is open in emma, emma shows the change like a suggestion: added words in green, removed words struck through in red, and a bar left of each changed block. Each change has a tick and an X in the right margin to accept or reject it. The pill at the top right counts the changes and accepts or rejects all of them. Rejecting a change writes the old text back to the file. The editor is read-only until every change is decided. emma compares with the text it showed before the change, so it reviews only changes made while the file is open in emma. Turn the review off with the setting **emma: Review Enabled** (`emma.review.enabled`).
+
 ### emma
 
 emma is a small pixel em square that sleeps in the bottom right corner of the editor. Click it and it wakes up, reads its book for a few seconds and falls asleep again. It is white on dark themes and black on light themes. emma is off by default. Turn it on with the setting **emma: Mascot Enabled** (`emma.mascot.enabled`). To turn it off again, right-click it and select **Deactivate emma**. The command **emma: Show or Hide the Mascot** turns it on and off.

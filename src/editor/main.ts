@@ -47,6 +47,7 @@ import { toast } from "./toast";
 import { vscode } from "./host";
 import { setMascot } from "./mascot";
 import { setupUndo } from "./undo";
+import { reviewPlugin, setupReview } from "./review-view";
 
 const app = document.getElementById("app") as HTMLElement;
 const headerEl = document.getElementById("header") as HTMLElement;
@@ -315,7 +316,8 @@ function yamlEditor(): HTMLElement {
 function scheduleSend(): void {
   clearTimeout(sendTimer);
   sendTimer = window.setTimeout(() => {
-    if (!crepe) return;
+    // While changes wait for review, the editor is read-only and the text changes only through the review.
+    if (!crepe || review.active) return;
     const next = keepTrailing(crepe.getMarkdown(), body);
     if (next === body) return;
     body = next;
@@ -408,7 +410,7 @@ async function createEditor(markdown: string): Promise<void> {
       },
     },
   });
-  crepe.editor.config(configureCellEnter).config(configureCollapsibleHeading).use(collapsible).use(cellListsPlugin()).use(slashInPlace).use(sectionDrag).use(headingBackspaceKeymap).use(arrowNav).use(findPlugin);
+  crepe.editor.config(configureCellEnter).config(configureCollapsibleHeading).use(collapsible).use(cellListsPlugin()).use(slashInPlace).use(sectionDrag).use(headingBackspaceKeymap).use(arrowNav).use(findPlugin).use(reviewPlugin);
   crepe.on((listener) => listener.markdownUpdated(() => scheduleSend()));
   await crepe.create();
   // The editor replaces the static HTML that the page showed while the editor loaded.
@@ -473,7 +475,14 @@ const blockActions: DiagramBlockActions = {
 };
 
 /** Applies text from the file. The editor changes only when the file differs from what it shows. */
-async function receive(text: string): Promise<void> {
+async function receive(text: string, baseline?: string | null): Promise<void> {
+  await show(text);
+  if (baseline !== undefined) review.set(baseline);
+  else review.update();
+}
+
+/** Shows a text in the header and the editor. */
+async function show(text: string): Promise<void> {
   if (crepe && text === currentText()) return;
   const parts = splitDocument(text);
   if (parts.head !== head || !crepe) {
@@ -693,13 +702,24 @@ headerEl.addEventListener("click", (e) => {
 
 /** Texts from the extension are handled one after the other, so the editor is created only once. */
 let receiving: Promise<void> = Promise.resolve();
-function enqueue(text: string): void {
-  receiving = receiving.then(() => receive(text)).catch((err: unknown) => console.error(err));
+function enqueue(text: string, baseline?: string | null): void {
+  receiving = receiving.then(() => receive(text, baseline)).catch((err: unknown) => console.error(err));
 }
 
+// ---------- Review of agent changes ----------
+
+const review = setupReview({
+  app,
+  headerEl,
+  withView: (fn) => crepe?.editor.action((ctx) => fn(ctx.get(editorViewCtx))),
+  text: () => ({ head, body }),
+  show: (text) => void show(text),
+  setReadonly: (readonly) => crepe?.setReadonly(readonly),
+});
+
 window.addEventListener("message", (event: MessageEvent) => {
-  const msg = event.data as { type: string; text?: string; enabled?: boolean };
-  if ((msg.type === "init" || msg.type === "update") && typeof msg.text === "string") enqueue(msg.text);
+  const msg = event.data as { type: string; text?: string; enabled?: boolean; baseline?: string | null };
+  if ((msg.type === "init" || msg.type === "update") && typeof msg.text === "string") enqueue(msg.text, msg.baseline);
   if (msg.type === "mascot") showMascot(msg.enabled === true);
 });
 
