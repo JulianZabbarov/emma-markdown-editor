@@ -75,6 +75,10 @@ From then on every `.md` file opens in the editor. To open a file as text once, 
 
 When an AI agent in Cursor or VS Code (or any other tool) changes a file that is open in emma, emma shows the change like a suggestion: added words in green, removed words struck through in red, and a bar left of each changed block. Each change has a tick and an X in the right margin to accept or reject it. The pill at the top right counts the changes and accepts or rejects all of them. Rejecting a change writes the old text back to the file. The editor is read-only until every change is decided. emma compares with the text it showed before the change, so it reviews only changes made while the file is open in emma. Turn the review off with the setting **emma: Review Enabled** (`emma.review.enabled`).
 
+### Add a selection to the agent chat
+
+Select text in emma and press `Cmd+L` (`Ctrl+L` on Windows and Linux) to add the selected lines of the file to the agent chat, as in the text editor of Cursor. The command **emma: Add Selection to Chat** does the same. The chat commands of Cursor, VS Code and Claude Code read the selection of a text editor, so emma opens the file in a text editor for a moment with the lines selected, runs the chat command, and then shows emma again. emma picks the chat: Claude Code when its chat is open in a tab, the Cursor chat in Cursor, and otherwise the chat of VS Code (GitHub Copilot) or Claude Code. To pick another chat, set **emma: Chat Command** (`emma.chat.command`) to a command ID, such as `claude-vscode.insertAtMention` for Claude Code. When no chat is found, emma copies a reference such as `@notes.md#L4-9` to the clipboard.
+
 ### emma
 
 emma is a small pixel em square that sleeps in the bottom right corner of the editor. Click it and it wakes up, reads its book for a few seconds and falls asleep again. It is white on dark themes and black on light themes. emma is off by default. Turn it on with the setting **emma: Mascot Enabled** (`emma.mascot.enabled`). To turn it off again, right-click it and select **Deactivate emma**. The command **emma: Show or Hide the Mascot** turns it on and off.

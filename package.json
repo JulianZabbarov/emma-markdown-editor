@@ -35,6 +35,10 @@
       {
         "command": "emma.toggleMascot",
         "title": "emma: Show or Hide the Mascot"
+      },
+      {
+        "command": "emma.addSelectionToChat",
+        "title": "emma: Add Selection to Chat"
       }
     ],
     "menus": {
@@ -90,6 +94,11 @@
           "type": "boolean",
           "default": true,
           "description": "Show changes that come from outside the editor, such as edits by an AI agent in Cursor or VS Code, as a word-level diff that you can accept or reject change by change."
+        },
+        "emma.chat.command": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The command that adds the selection to the agent chat when you press `Cmd+L` (`Ctrl+L`) in the emma editor. Leave it empty to let emma pick the chat: Claude Code when its chat is open in a tab, the Cursor chat in Cursor, and otherwise the chat of VS Code (GitHub Copilot) or Claude Code. Examples: `aichat.newchataction`, `workbench.action.chat.attachSelection`, `claude-vscode.insertAtMention`."
         }
       }
     }

@@ -22,7 +22,7 @@ export interface ShortcutKey {
  * labelled Z works on German (QWERTZ) and English (QWERTY) keyboards alike. On other layouts, such as Cyrillic,
  * the key code gives the Latin letter, as it does for VS Code.
  */
-function letter(e: ShortcutKey): string {
+export function letter(e: ShortcutKey): string {
   if (/^[a-z]$/i.test(e.key)) return e.key.toLowerCase();
   if (e.keyCode >= 65 && e.keyCode <= 90) return String.fromCharCode(e.keyCode).toLowerCase();
   return "";
