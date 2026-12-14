@@ -10,6 +10,7 @@ import { Crepe } from "@milkdown/crepe";
 import { editorViewCtx } from "@milkdown/kit/core";
 import type { Node as ProseNode } from "@milkdown/kit/prose/model";
 import { TextSelection } from "@milkdown/kit/prose/state";
+import { redo, undo } from "@milkdown/kit/prose/history";
 import type { EditorView } from "@milkdown/kit/prose/view";
 import "@milkdown/crepe/theme/common/prosemirror.css";
 import "@milkdown/crepe/theme/common/reset.css";
@@ -45,6 +46,7 @@ import { collapsible, configureCollapsibleHeading, isCollapsibleActive, isInHead
 import { toast } from "./toast";
 import { vscode } from "./host";
 import { setMascot } from "./mascot";
+import { setupUndo } from "./undo";
 
 const app = document.getElementById("app") as HTMLElement;
 const headerEl = document.getElementById("header") as HTMLElement;
@@ -641,6 +643,19 @@ window.addEventListener(
 // ---------- Table tools ----------
 
 setupTableTools(app, () => crepe);
+
+// ---------- Undo ----------
+
+// Cmd+Z undoes and Cmd+Shift+Z (or Cmd+Y) redoes in the editor, also on German keyboards.
+setupUndo(
+  (action) =>
+    crepe?.editor.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const done = (action === "undo" ? undo : redo)(view.state, view.dispatch);
+      if (done) view.focus();
+      return done;
+    }) ?? false,
+);
 
 // Cmd+C (Ctrl+C) on a selected diagram copies its mermaid code.
 app.addEventListener(
