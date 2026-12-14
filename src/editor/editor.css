@@ -1023,6 +1023,11 @@ body.vscode-light .emma-review { box-shadow: var(--shadow); }
 .emma-review[hidden] { display: none; }
 .emma-review-label { color: var(--muted); padding: 0 8px; }
 .emma-review-count { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Next jumps to the following change and scrolls it to the middle; after the last it starts at the first again.
+   A text button as tall as the round buttons, with the same pill shape (DESIGN.md, rule 2). It sits on the menu color
+   of the pill, so its hover is mixed from that color: --hover is mixed from the page color and would not show in dark themes. */
+.emma-review .tb.next { width: auto; padding: 0 8px; font: 500 12.5px var(--font); color: var(--muted); }
+.emma-review .tb.next:hover { background: color-mix(in srgb, var(--fg) 10%, var(--menu-bg)); color: var(--fg); }
 /* Accept all is in the accent color of the theme (the button color of VS Code). */
 .emma-review .tb.accept { background: var(--accent-strong); color: var(--vscode-button-foreground, #fff); }
 .emma-review .tb.accept:hover { background: color-mix(in srgb, var(--accent-strong) 85%, #fff); color: var(--vscode-button-foreground, #fff); }

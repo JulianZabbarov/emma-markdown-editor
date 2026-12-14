@@ -166,6 +166,7 @@ export function setupReview(host: ReviewHost) {
   bar.hidden = true;
   bar.innerHTML =
     `<span class="emma-review-label"><span class="emma-review-count"></span><span class="emma-review-noun"></span></span>` +
+    `<button class="tb next" title="Jump to the next change">Next</button><span class="sep"></span>` +
     `<button class="tb accept" title="Accept all changes">${ICONS.confirm}</button><span class="sep"></span>` +
     `<button class="tb reject" title="Reject all changes">${ICONS.close}</button>`;
   document.body.append(bar);
@@ -175,6 +176,29 @@ export function setupReview(host: ReviewHost) {
   document.head.append(focusStyle);
 
   const idOf = (p: Placed) => (p.hunk === HEAD ? HEAD : p.hunk.id);
+
+  /** The element that shows a hunk: the header, the removed block, or the changed block of the editor. */
+  const elementOf = (p: Placed, view: EditorView): HTMLElement | null => {
+    let el: Node | null = null;
+    if (p.hunk === HEAD) el = host.headerEl;
+    else if (p.kind === "del") el = host.app.querySelector<HTMLElement>(`.emma-diff-removed[data-hunk="${CSS.escape(idOf(p))}"]`);
+    else if (p.pos !== undefined) el = view.nodeDOM(p.pos);
+    return el instanceof HTMLElement && el.isConnected ? el : null;
+  };
+
+  // Next jumps to the following change. Before the first jump the pill counts the changes, after it the pill says which change is in view.
+  let navIndex = -1;
+  let navTimer: number | undefined;
+  function next(): void {
+    if (!placed.length) return;
+    navIndex = (navIndex + 1) % placed.length;
+    const p = placed[navIndex];
+    updateBar();
+    host.withView((view) => elementOf(p, view)?.scrollIntoView({ block: "center", behavior: "smooth" }));
+    focus([idOf(p)]);
+    clearTimeout(navTimer);
+    navTimer = window.setTimeout(() => focus(null), 1400);
+  }
 
   /**
    * Lights up the hunks in `ids` and fades the others. With a mode, only the text that stays after
@@ -308,11 +332,8 @@ export function setupReview(host: ReviewHost) {
     host.withView((view) => {
       for (const p of placed) {
         const id = idOf(p);
-        let el: HTMLElement | null = null;
-        if (p.hunk === HEAD) el = host.headerEl;
-        else if (p.kind === "del") el = host.app.querySelector<HTMLElement>(`.emma-diff-removed[data-hunk="${CSS.escape(id)}"]`);
-        else if (p.pos !== undefined) el = view.nodeDOM(p.pos) as HTMLElement | null;
-        if (!el || !el.isConnected || !(el instanceof HTMLElement)) continue;
+        const el = elementOf(p, view);
+        if (!el) continue;
         const r = el.getBoundingClientRect();
         if (!r.height) continue;
         const gutter = document.createElement("div");
@@ -361,8 +382,9 @@ export function setupReview(host: ReviewHost) {
   function updateBar(): void {
     const n = count();
     bar.hidden = n === 0;
-    bar.querySelector(".emma-review-count")!.textContent = String(n);
-    bar.querySelector(".emma-review-noun")!.textContent = n === 1 ? " agent change" : " agent changes";
+    if (navIndex >= n) navIndex = n - 1;
+    bar.querySelector(".emma-review-count")!.textContent = String(navIndex >= 0 ? navIndex + 1 : n);
+    bar.querySelector(".emma-review-noun")!.textContent = navIndex >= 0 ? ` of ${n} changes` : n === 1 ? " agent change" : " agent changes";
   }
 
   /** Sends the new baseline (and, after a reject, the new text) to the extension. */
@@ -375,6 +397,8 @@ export function setupReview(host: ReviewHost) {
   /** Accepts or rejects one hunk. */
   function decide(p: Placed, accept: boolean): void {
     if (baseline === null || !review) return;
+    // After a jump with Next, the next jump goes to the change after the decided one.
+    if (navIndex >= 0) navIndex = placed.indexOf(p) - 1;
     const { head, body } = host.text();
     const base = splitDocument(baseline);
     focus(null);
@@ -413,6 +437,7 @@ export function setupReview(host: ReviewHost) {
     toast(`${n} ${n === 1 ? "change" : "changes"} ${accept ? "accepted" : "rejected"}`);
   }
 
+  bar.querySelector(".next")!.addEventListener("click", next);
   bar.querySelector(".accept")!.addEventListener("click", () => remember(() => decideAll(true)));
   bar.querySelector(".reject")!.addEventListener("click", () => remember(() => decideAll(false)));
   for (const button of bar.querySelectorAll<HTMLElement>(".accept, .reject")) {
@@ -461,7 +486,10 @@ export function setupReview(host: ReviewHost) {
       active = now;
       document.body.classList.toggle("emma-reviewing", active);
       host.setReadonly(active);
-      if (!active) focus(null);
+      if (!active) {
+        focus(null);
+        navIndex = -1;
+      }
     }
     updateBar();
     scheduleLayout();
