@@ -103,9 +103,11 @@ export interface ReviewHost {
   withView<T>(fn: (view: EditorView) => T): T | undefined;
   /** The text of the document as the editor shows it, split into the YAML header and the body. */
   text(): { head: string; body: string };
-  /** Shows a new text in the editor, after a change was rejected. */
+  /** Shows a new text in the editor, after a change was rejected or a decision was undone. */
   show(text: string): void;
   setReadonly(readonly: boolean): void;
+  /** Remembers where the text in view is, and returns a function that scrolls it back there. */
+  keepScroll(): () => void;
 }
 
 /** Where the marks of a hunk are, to place its bar and its buttons. */
@@ -118,11 +120,42 @@ interface Placed {
 
 const HEAD = "head";
 
+/** The baseline and the text at one moment of the review. */
+interface Snapshot {
+  baseline: string | null;
+  text: string;
+}
+
 export function setupReview(host: ReviewHost) {
   let baseline: string | null = null;
   let review: Review | null = null;
   let placed: Placed[] = [];
   let active = false;
+  // Cmd+Z (Ctrl+Z) undoes the last accept or reject, and Cmd+Shift+Z redoes it.
+  // Each step keeps the baseline and the text before and after the decision.
+  let undoStack: { before: Snapshot; after: Snapshot }[] = [];
+  let redoStack: { before: Snapshot; after: Snapshot }[] = [];
+  const snapshot = (): Snapshot => ({ baseline, text: host.text().head + host.text().body });
+  /** Runs a decision and remembers it for undo. */
+  const remember = (fn: () => void) => {
+    const before = snapshot();
+    const restoreScroll = host.keepScroll();
+    fn();
+    restoreScroll();
+    undoStack.push({ before, after: snapshot() });
+    redoStack = [];
+  };
+  /** Goes back to a snapshot: shows its text and tells the extension the text and the baseline. */
+  const restore = (to: Snapshot) => {
+    const text = host.text().head + host.text().body;
+    baseline = to.baseline;
+    focus(null);
+    if (to.text !== text) {
+      host.show(to.text);
+      vscode.postMessage({ type: "review", baseline, text: to.text });
+    } else vscode.postMessage({ type: "review", baseline });
+    update();
+  };
 
   const layer = document.createElement("div");
   layer.className = "emma-diff-layer";
@@ -310,8 +343,8 @@ export function setupReview(host: ReviewHost) {
         reject.addEventListener("mouseleave", () => focus([id]));
         actions.addEventListener("mouseenter", () => focus([id]));
         actions.addEventListener("mouseleave", () => focus(null));
-        accept.addEventListener("click", () => decide(p, true));
-        reject.addEventListener("click", () => decide(p, false));
+        accept.addEventListener("click", () => remember(() => decide(p, true)));
+        reject.addEventListener("click", () => remember(() => decide(p, false)));
       }
     });
   }
@@ -380,8 +413,8 @@ export function setupReview(host: ReviewHost) {
     toast(`${n} ${n === 1 ? "change" : "changes"} ${accept ? "accepted" : "rejected"}`);
   }
 
-  bar.querySelector(".accept")!.addEventListener("click", () => decideAll(true));
-  bar.querySelector(".reject")!.addEventListener("click", () => decideAll(false));
+  bar.querySelector(".accept")!.addEventListener("click", () => remember(() => decideAll(true)));
+  bar.querySelector(".reject")!.addEventListener("click", () => remember(() => decideAll(false)));
   for (const button of bar.querySelectorAll<HTMLElement>(".accept, .reject")) {
     button.addEventListener("mouseenter", () => focus(placed.map(idOf), button.classList.contains("accept") ? "accept" : "reject"));
     button.addEventListener("mouseleave", () => focus(null));
@@ -442,6 +475,23 @@ export function setupReview(host: ReviewHost) {
     },
     /** Draws the review again, after the editor showed a new text. */
     update,
+    /**
+     * Undoes or redoes the last accept or reject. Returns false when there is none, so the editor can undo its own edits.
+     */
+    undo(action: "undo" | "redo"): boolean {
+      const step = (action === "undo" ? undoStack : redoStack).pop();
+      if (!step) return false;
+      (action === "undo" ? redoStack : undoStack).push(step);
+      const restoreScroll = host.keepScroll();
+      restore(action === "undo" ? step.before : step.after);
+      restoreScroll();
+      return true;
+    },
+    /** Forgets the decisions, after the user or an agent changed the text: undo then belongs to the editor again. */
+    forget(): void {
+      undoStack = [];
+      redoStack = [];
+    },
     /** True while changes wait for review: the editor then sends no edits. */
     get active(): boolean {
       return active;

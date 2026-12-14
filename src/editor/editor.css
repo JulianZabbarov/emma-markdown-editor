@@ -63,8 +63,10 @@ body {
   margin: 0;
 }
 
-/* The left padding leaves room for the heading outline and the drag handle. */
-#page { max-width: 960px; margin: 0 auto; padding: 28px 48px 120px 104px; box-sizing: border-box; }
+/* The left padding leaves room for the heading outline and the drag handle. The right padding is the same,
+   so the text sits in the middle and the tick and the X of a change to review always fit (review-view.ts).
+   The text column stays 808px wide (1016 - 2 x 104). */
+#page { max-width: 1016px; margin: 0 auto; padding: 28px 104px 120px; box-sizing: border-box; }
 
 /* ---------- Crepe theme: Linear colors and fonts ---------- */
 
@@ -1024,6 +1026,3 @@ body.vscode-light .emma-review { box-shadow: var(--shadow); }
 /* Accept all is in the accent color of the theme (the button color of VS Code). */
 .emma-review .tb.accept { background: var(--accent-strong); color: var(--vscode-button-foreground, #fff); }
 .emma-review .tb.accept:hover { background: color-mix(in srgb, var(--accent-strong) 85%, #fff); color: var(--vscode-button-foreground, #fff); }
-
-/* While changes wait for review, the page keeps room on the right for the ticks and the Xs. */
-body.emma-reviewing #page { padding-right: 96px; }

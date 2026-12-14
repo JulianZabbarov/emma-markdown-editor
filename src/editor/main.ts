@@ -12,6 +12,7 @@ import type { Node as ProseNode } from "@milkdown/kit/prose/model";
 import { TextSelection } from "@milkdown/kit/prose/state";
 import { redo, undo } from "@milkdown/kit/prose/history";
 import type { EditorView } from "@milkdown/kit/prose/view";
+import { EditorView as CodeView } from "@codemirror/view";
 import "@milkdown/crepe/theme/common/prosemirror.css";
 import "@milkdown/crepe/theme/common/reset.css";
 import "@milkdown/crepe/theme/common/block-edit.css";
@@ -59,6 +60,11 @@ let body = "";
 let crepe: Crepe | undefined;
 let sendTimer: number | undefined;
 let showYaml = false;
+/**
+ * True while a text from outside is set in the editor. A code block whose code changes scrolls its
+ * selection into view a frame later, which made the page jump when an agent changed a file; the code blocks stay still meanwhile.
+ */
+let quietCodeScroll = false;
 
 function currentText(): string {
   return head + body;
@@ -321,6 +327,8 @@ function scheduleSend(): void {
     const next = keepTrailing(crepe.getMarkdown(), body);
     if (next === body) return;
     body = next;
+    // An edit of the user's own: Cmd+Z now undoes the edit, not an earlier accept or reject.
+    review.forget();
     postText();
     setupOutline(app);
   }, 200);
@@ -366,6 +374,7 @@ async function createEditor(markdown: string): Promise<void> {
       // Checklist boxes with a thin outline, the same as in the static view.
       [Crepe.Feature.ListItem]: { checkBoxUncheckedIcon: CHECKBOX_UNCHECKED, checkBoxCheckedIcon: CHECKBOX_CHECKED },
       [Crepe.Feature.CodeMirror]: {
+        extensions: [CodeView.scrollHandler.of(() => quietCodeScroll)],
         previewOnlyByDefault: true,
         previewLabel: "Diagram",
         previewLoading: "Rendering diagram…",
@@ -476,13 +485,39 @@ const blockActions: DiagramBlockActions = {
 
 /** Applies text from the file. The editor changes only when the file differs from what it shows. */
 async function receive(text: string, baseline?: string | null): Promise<void> {
-  await show(text);
+  // A new text from outside (an agent, another tool): an earlier accept or reject can no longer be undone on top of it.
+  if (crepe && text !== currentText()) review.forget();
+  const restoreScroll = keepScroll();
+  await show(text, baseline !== undefined && baseline !== null);
   if (baseline !== undefined) review.set(baseline);
   else review.update();
+  restoreScroll();
 }
 
-/** Shows a text in the header and the editor. */
-async function show(text: string): Promise<void> {
+/**
+ * Remembers where the blocks in view are, and returns a function that scrolls them back to the same place.
+ * Setting a new text in the editor moves the scroll position, and marks of a review make the text above longer,
+ * so without this the text under the reader jumps when an agent changes the file.
+ */
+function keepScroll(): () => void {
+  const blocks = [...app.querySelectorAll<HTMLElement>(".ProseMirror > *")];
+  const anchors = blocks
+    .map((el) => ({ el, top: el.getBoundingClientRect().top }))
+    .filter((a, i) => a.top + blocks[i].offsetHeight > 0)
+    .slice(0, 8);
+  const scrolled = window.scrollY > 0;
+  return () => {
+    if (!scrolled) return;
+    const anchor = anchors.find((a) => a.el.isConnected);
+    if (anchor) window.scrollBy(0, anchor.el.getBoundingClientRect().top - anchor.top);
+  };
+}
+
+/**
+ * Shows a text in the header and the editor. With `outsideHistory`, Cmd+Z in the editor does not undo the
+ * change: changes that wait for review, and accepts and rejects, are undone by the review itself.
+ */
+async function show(text: string, outsideHistory = false): Promise<void> {
   if (crepe && text === currentText()) return;
   const parts = splitDocument(text);
   if (parts.head !== head || !crepe) {
@@ -496,7 +531,10 @@ async function show(text: string): Promise<void> {
   }
   if (parts.body !== body) {
     body = parts.body;
-    crepe.setMarkdown(parts.body);
+    quietCodeScroll = true;
+    // The code blocks scroll in their measure step, in the next animation frame or the one after.
+    requestAnimationFrame(() => requestAnimationFrame(() => (quietCodeScroll = false)));
+    crepe.setMarkdown(parts.body, { addToHistory: !outsideHistory });
     setupOutline(app);
   }
 }
@@ -656,15 +694,19 @@ setupTableTools(app, () => crepe);
 // ---------- Undo ----------
 
 // Cmd+Z undoes and Cmd+Shift+Z (or Cmd+Y) redoes in the editor, also on German keyboards.
-setupUndo(
-  (action) =>
+// After an accept or a reject, Cmd+Z undoes that decision. While changes wait for review, the editor is read-only and has nothing of its own to undo.
+setupUndo((action) => {
+  if (review.undo(action)) return true;
+  if (review.active) return true;
+  return (
     crepe?.editor.action((ctx) => {
       const view = ctx.get(editorViewCtx);
       const done = (action === "undo" ? undo : redo)(view.state, view.dispatch);
       if (done) view.focus();
       return done;
-    }) ?? false,
-);
+    }) ?? false
+  );
+});
 
 // Cmd+C (Ctrl+C) on a selected diagram copies its mermaid code.
 app.addEventListener(
@@ -713,8 +755,9 @@ const review = setupReview({
   headerEl,
   withView: (fn) => crepe?.editor.action((ctx) => fn(ctx.get(editorViewCtx))),
   text: () => ({ head, body }),
-  show: (text) => void show(text),
+  show: (text) => void show(text, true),
   setReadonly: (readonly) => crepe?.setReadonly(readonly),
+  keepScroll,
 });
 
 window.addEventListener("message", (event: MessageEvent) => {
