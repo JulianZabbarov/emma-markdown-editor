@@ -48,6 +48,8 @@ import { toast } from "./toast";
 import { vscode } from "./host";
 import { setMascot } from "./mascot";
 import { setupUndo } from "./undo";
+import { setupChat } from "./chat";
+import { type EditorSelection, selectionLines } from "../chat-selection";
 import { reviewPlugin, setupReview } from "./review-view";
 
 const app = document.getElementById("app") as HTMLElement;
@@ -708,6 +710,50 @@ setupUndo((action) => {
   );
 });
 
+// ---------- Add to chat ----------
+
+/** The selection in the editor as blocks and text. In a code block, the selection of the code block counts. */
+function editorSelection(target: EventTarget | null): EditorSelection | null {
+  return (
+    crepe?.editor.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const { doc, selection } = view.state;
+      // The editor keeps an empty paragraph at the end, which is not in the file.
+      let count = doc.childCount;
+      while (count > 1 && doc.child(count - 1).type.name === "paragraph" && doc.child(count - 1).content.size === 0) count--;
+      const block = (pos: number) => Math.min(count - 1, doc.resolve(Math.max(0, Math.min(pos, doc.content.size))).index(0));
+      const code = target instanceof HTMLElement ? (target.closest(".cm-editor") as HTMLElement | null) : null;
+      const cm = code ? CodeView.findFromDOM(code) : null;
+      if (code && cm) {
+        const index = block(view.posAtDOM(code, 0));
+        const { from, to } = cm.state.selection.main;
+        const text = from === to ? cm.state.doc.lineAt(from).text : cm.state.sliceDoc(from, to);
+        return { fromBlock: index, toBlock: index, blockCount: count, text };
+      }
+      // Nothing selected: the paragraph or the heading of the cursor.
+      const text = selection.empty ? selection.$from.parent.textContent : doc.textBetween(selection.from, selection.to, "\n", "\n");
+      return { fromBlock: block(selection.from), toBlock: block(selection.empty ? selection.to : selection.to - 1), blockCount: count, text };
+    }) ?? null
+  );
+}
+
+/** Sends the selected lines to the extension, which adds them to the agent chat. */
+function addSelectionToChat(target: EventTarget | null): void {
+  const inHeader = target instanceof Node && headerEl.contains(target);
+  const sel = inHeader ? null : editorSelection(target);
+  const lines = sel && selectionLines(body, sel);
+  if (!lines) {
+    toast(inHeader ? "Select text in the document to add it to the chat" : "The selected text was not found in the file");
+    return;
+  }
+  // The body starts after the lines of the YAML header.
+  const offset = (head.match(/\n/g) ?? []).length;
+  vscode.postMessage({ type: "addToChat", start: lines.start + offset, end: lines.end + offset });
+}
+
+// Cmd+L (Ctrl+L) adds the selected lines to the agent chat, as in the text editor of Cursor.
+setupChat(addSelectionToChat);
+
 // Cmd+C (Ctrl+C) on a selected diagram copies its mermaid code.
 app.addEventListener(
   "copy",
@@ -764,6 +810,8 @@ window.addEventListener("message", (event: MessageEvent) => {
   const msg = event.data as { type: string; text?: string; enabled?: boolean; baseline?: string | null };
   if ((msg.type === "init" || msg.type === "update") && typeof msg.text === "string") enqueue(msg.text, msg.baseline);
   if (msg.type === "mascot") showMascot(msg.enabled === true);
+  // The command "emma: Add Selection to Chat" asks for the selection.
+  if (msg.type === "addToChat") addSelectionToChat(document.activeElement);
 });
 
 /** Shows or hides emma. Turning it off from its menu changes the setting for all editors. */
