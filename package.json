@@ -5,6 +5,10 @@
   "version": "0.2.1",
   "publisher": "adevinta-software-factory",
   "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JulianZabbarov/emmy-markdown-editor"
+  },
   "private": true,
   "engines": {
     "vscode": "^1.85.0"
@@ -89,7 +93,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/build.mjs --test && node --test dist-test/*.test.mjs",
-    "package": "node scripts/build.mjs && vsce package --no-dependencies --allow-missing-repository --skip-license -o okf-preview.vsix"
+    "package": "node scripts/build.mjs && vsce package --no-dependencies --allow-missing-repository --skip-license -o emmy-markdown-editor.vsix"
   },
   "devDependencies": {
     "@milkdown/crepe": "^7.25.0",

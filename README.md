@@ -25,12 +25,11 @@ The editor changes only the part of the file that you edit. The rest of the file
 ## Install
 
 ```bash
-cd tools/okf-preview
 npm install
 npm run package
 ```
 
-In Cursor or VS Code, open the command palette and run **Extensions: Install from VSIX...**. Select `tools/okf-preview/okf-preview.vsix`. Then run **Developer: Reload Window**.
+In Cursor or VS Code, open the command palette and run **Extensions: Install from VSIX...**. Select `emmy-markdown-editor.vsix` in the repository folder. Then run **Developer: Reload Window**.
 
 ## Use
 
@@ -38,7 +37,23 @@ Open a Markdown file. Then use one of these:
 
 - Click the edit icon in the editor title bar, or press `Cmd+K O` (`Ctrl+K O` on Windows and Linux). The editor opens to the side.
 - Run **OKF: Open Editor** to open it in place of the text editor.
-- Right-click the file tab and select **Reopen Editor With... > OKF Editor**. There you can also make it the default editor for `*.md` files.
+- Right-click the file tab and select **Reopen Editor With... > OKF Editor**.
+
+### Open all Markdown files with emmy
+
+The extension registers its editor as a default editor for `*.md` files. If Markdown files still open as text, for example because another extension also claims them or you once picked the text editor, set the default yourself. There are two ways.
+
+**In the UI:** Open any Markdown file. Right-click the file tab and select **Reopen Editor With...**. Select **Configure default editor for '*.md'...** and then **OKF Editor**.
+
+**In the settings:** Run **Preferences: Open User Settings (JSON)** and add this entry:
+
+```json
+"workbench.editorAssociations": {
+  "*.md": "okf.editor"
+}
+```
+
+From then on every `.md` file opens in the editor. To open a file as text once, right-click its tab and select **Reopen Editor With... > Text Editor**. To go back to the text editor for all files, remove the entry or set it to `"default"`. To apply the setting to one project only, put the same entry in `.vscode/settings.json` of that project.
 
 ### emmy
 
@@ -50,7 +65,7 @@ emmy is a small pixel em square that sleeps in the bottom right corner of the ed
 | --- | --- |
 | `npm test` | Runs the unit tests for the header and the file sync. |
 | `npm run build` | Bundles the extension into `dist/` and the editor into `media/`. |
-| `npm run package` | Builds the extension and writes `okf-preview.vsix`. |
+| `npm run package` | Builds the extension and writes `emmy-markdown-editor.vsix`. |
 
 The code has these parts:
 
