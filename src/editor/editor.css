@@ -32,7 +32,8 @@
   --menu-pad: 4px;                    /* space between a menu edge and its rows */
   --radius-menu: calc(var(--radius-item) + var(--menu-pad) + var(--border-w)); /* 11px */
   --outline-pad: 6px;                 /* space between the outline panel edge and its rows */
-  --radius-outline: calc(var(--radius-item) + var(--outline-pad) + var(--border-w)); /* 13px */
+  --outline-search-h: 32px;           /* height of the pill-shaped filter field at the top of the open outline */
+  --radius-outline: calc(var(--outline-search-h) / 2 + var(--outline-pad) + var(--border-w)); /* 16 + 6 + 1 = 23px, concentric with the field */
   --radius-card: 10px;                /* code blocks and tables in the text */
   --radius-card-inner: calc(var(--radius-card) - var(--border-w)); /* content flush with a card border */
   --radius-overlay: 12px;
@@ -287,24 +288,25 @@ a.pill:hover, .pill-add:hover { background: color-mix(in srgb, var(--fg) 11%, va
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
 }
 .outline-item { flex: none; }
-/* The field at the top of the open outline filters the headings. A line separates it from the headings. */
-.outline-search { display: none; position: relative; flex: none; margin: 0 calc(-1 * var(--outline-pad)) 6px; padding: 0 var(--outline-pad) 8px; border-bottom: 1px solid var(--menu-border); }
+/* The field at the top of the open outline filters the headings. It is a pill, 7px (padding + border) from the
+   top, left and right edge of the outline, so the corners of the outline are concentric with it. */
+.outline-search { display: none; position: relative; flex: none; margin: 0 0 6px; }
 .outline.open .outline-search { display: flex; align-items: center; }
 /* A magnifying glass sits inside the field, on the left. */
-.outline-search-icon { position: absolute; left: 15px; top: 8px; display: inline-flex; color: var(--muted); pointer-events: none; }
+.outline-search-icon { position: absolute; left: 12px; top: 8px; display: inline-flex; color: var(--muted); pointer-events: none; }
 .outline-search-icon svg { width: 16px; height: 16px; }
 .outline-search input {
-  flex: 1; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 34px; border-radius: var(--radius-item); font: inherit; font-size: 13px; caret-color: var(--fg);
+  flex: 1; min-width: 0; height: var(--outline-search-h); box-sizing: border-box; padding: 0 34px; border-radius: var(--radius-pill); font: inherit; font-size: 13px; caret-color: var(--fg);
   color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, transparent); border: 1px solid var(--menu-border); outline: none;
 }
 .outline-search input:focus { border-color: var(--vscode-focusBorder, var(--accent)); }
 .outline-search input::placeholder { color: var(--muted); }
 /* The x on the right of the field removes the text. It shows only when the field has text. */
 .outline-search-clear {
-  position: absolute; right: 10px; top: 4px; display: none; align-items: center; justify-content: center;
-  width: 24px; height: 24px; padding: 0; border: none; border-radius: calc(var(--radius-item) - 4px); background: transparent; color: var(--muted); cursor: pointer;
+  position: absolute; right: 4px; top: 4px; display: none; align-items: center; justify-content: center;
+  width: 24px; height: 24px; padding: 0; border: none; border-radius: var(--radius-pill); background: transparent; color: var(--muted); cursor: pointer;
 }
-.outline-search-clear:hover { background: var(--hover); color: var(--fg); }
+.outline-search-clear:hover { background: color-mix(in srgb, var(--fg) 10%, var(--menu-bg)); color: var(--fg); }
 .outline-search-clear svg { width: 16px; height: 16px; }
 .outline-search.has-text .outline-search-clear { display: inline-flex; }
 .outline-item.filtered-out { display: none; }
@@ -328,7 +330,8 @@ a.pill:hover, .pill-add:hover { background: color-mix(in srgb, var(--fg) 11%, va
 .outline-text { display: none; text-align: left; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
 /* The open outline has the background of the side bar of VS Code or Cursor, where the file explorer is. */
 .outline.open .outline-list { background: var(--vscode-sideBar-background, var(--menu-bg)); border: 1px solid var(--menu-border); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4); }
-.outline.open .outline-item { height: 30px; padding: 0 8px; border-radius: var(--radius-item); cursor: pointer; }
+/* The rows are pills like the field above them, so a highlighted row at the bottom follows the corner of the outline. */
+.outline.open .outline-item { height: 30px; padding: 0 10px; border-radius: var(--radius-pill); cursor: pointer; }
 .outline.open .outline-item:hover { background: var(--hover); color: var(--fg); }
 .outline.open .outline-item.active { color: var(--fg); }
 .outline.open .outline-text { display: block; }
@@ -984,8 +987,9 @@ body.emma-diff-focus :is(.emma-diff-ins, .emma-diff-del, .emma-diff-node) { opac
 body.emma-diff-focus .emma-diff-gutter { opacity: 0.35; }
 body.emma-diff-focus .emma-diff-actions { opacity: 0.4; }
 
-/* The bars and the buttons are drawn in a layer over the page, in page coordinates. */
-.emma-diff-layer { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 60; }
+/* The bars and the buttons are drawn in a layer over the page, in page coordinates. It stays below the open
+   heading outline and its dark layer (z-index 39 and 40), so no mark of a change shows through them. */
+.emma-diff-layer { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 30; }
 
 /* A bar left of each changed block, like the gutter in VS Code: green for added, red for removed, blue (the VS Code gutter color) for changed. */
 .emma-diff-gutter {
@@ -1013,7 +1017,7 @@ body.emma-diff-focus .emma-diff-actions { opacity: 0.4; }
 /* The count at the top right, with the same 20px buttons and separator as each change, so the X columns line up.
    A pill; the buttons sit 7px from the right edge (6px padding + 1px border). */
 .emma-review {
-  position: fixed; z-index: 75; top: 12px; right: 16px;
+  position: fixed; z-index: 38; top: 12px; right: 16px;
   height: 36px; box-sizing: border-box; display: flex; align-items: center;
   padding: 0 7px 0 6px; border-radius: var(--radius-pill);
   background: var(--menu-bg); border: var(--border-w) solid var(--menu-border); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);

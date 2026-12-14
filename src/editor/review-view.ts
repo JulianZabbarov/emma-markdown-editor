@@ -326,7 +326,8 @@ export function setupReview(host: ReviewHost) {
     const col = host.app.getBoundingClientRect();
     // The X of the pill at the top right sits right above the X of each change:
     // change X center = column edge + 12 + 1 + 1 + 20 + 7 + 10 = +51; pill X center = pill edge - 8 - 10 = -18.
-    bar.style.right = `${Math.max(8, window.innerWidth - (col.right + 69))}px`;
+    // A fixed element's right edge is the edge of the page without the scroll bar, so the width comes from clientWidth, not innerWidth.
+    bar.style.right = `${Math.max(8, document.documentElement.clientWidth - (col.right + 69))}px`;
     const x = window.scrollX;
     const y = window.scrollY;
     host.withView((view) => {

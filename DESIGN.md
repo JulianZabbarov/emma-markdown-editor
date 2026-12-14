@@ -50,7 +50,8 @@ the corner than along the sides. Reference:
 | `--menu-pad`          | 4px                      | menu padding                               |
 | `--radius-menu`       | item + pad + border = 11px | slash menu, context menus, language picker |
 | `--outline-pad`       | 6px                      | heading outline padding                    |
-| `--radius-outline`    | item + pad + border = 13px | open heading outline                     |
+| `--outline-search-h`  | 32px                     | pill-shaped filter field of the outline    |
+| `--radius-outline`    | field/2 + pad + border = 23px | open heading outline, its rows are pills |
 | `--radius-card`       | 10px                     | code blocks, tables                        |
 | `--radius-card-inner` | card - border = 9px      | content flush with a card border           |
 | `--radius-overlay`    | 12px                     | full-screen diagram overlay                |
