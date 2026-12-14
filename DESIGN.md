@@ -55,3 +55,18 @@ the corner than along the sides. Reference:
 | `--radius-card-inner` | card - border = 9px      | content flush with a card border           |
 | `--radius-overlay`    | 12px                     | full-screen diagram overlay                |
 | `--radius-pill`       | 999px                    | one-row pop-ups and their round buttons    |
+
+## 2. Every button lights up on hover
+
+Every clickable control, an icon button or a text button such as **Next**, shows a background
+on hover. In a pill the background is a pill (`--radius-pill`), the same shape as the round
+buttons next to it, so a text button looks like a wide round button.
+
+- **Mix from the surface below.** On the page, the hover is `--hover`. Inside a pop-up or a
+  toolbar on `--menu-bg`, mix the hover from that color, for example
+  `color-mix(in srgb, var(--fg) 10%, var(--menu-bg))`. `--hover` is mixed from the page color
+  and is darker than `--menu-bg` in dark themes, so it would not show there.
+- **Text turns to the foreground.** A muted icon or label turns `--fg` on hover. Buttons with a
+  meaning keep their color: accept turns green, reject red.
+- **Same height as its neighbours.** A text button in a row of round buttons has their height,
+  with the same padding left and right.
