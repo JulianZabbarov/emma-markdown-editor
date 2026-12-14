@@ -289,12 +289,12 @@ export function setupTableTools(root: HTMLElement, getCrepe: () => Crepe | undef
 
   // ----- Bars that add a row or a column at the end of a table -----
   /** Floating controls that a bar must not cover. */
-  const FLOATING_CONTROLS = ".milkdown-toolbar, .milkdown-link-preview, .okf-link-pill, .okf-menu, .okf-toggle-all";
+  const FLOATING_CONTROLS = ".milkdown-toolbar, .milkdown-link-preview, .emma-link-pill, .emma-menu, .emma-toggle-all";
   const makeBar = (axis: Axis, label: string): HTMLElement => {
     const bar = document.createElement("div");
-    bar.className = `okf-add-bar okf-add-${axis}`;
+    bar.className = `emma-add-bar emma-add-${axis}`;
     bar.hidden = true;
-    bar.innerHTML = `<span class="okf-add-plus">${ICONS.plus}</span>`;
+    bar.innerHTML = `<span class="emma-add-plus">${ICONS.plus}</span>`;
     bar.setAttribute("aria-label", label);
     bar.addEventListener("mousedown", (e) => e.preventDefault());
     document.body.append(bar);
@@ -308,7 +308,7 @@ export function setupTableTools(root: HTMLElement, getCrepe: () => Crepe | undef
     bars.row.hidden = true;
     bars.col.hidden = true;
     hovered = undefined;
-    document.body.classList.remove("okf-add-bar-on");
+    document.body.classList.remove("emma-add-bar-on");
   };
 
   document.addEventListener("mousemove", (e) => {
@@ -338,7 +338,7 @@ export function setupTableTools(root: HTMLElement, getCrepe: () => Crepe | undef
     const bar = bars[axis];
     bar.hidden = false;
     // While a bar shows, the other controls of the editor stay hidden.
-    document.body.classList.add("okf-add-bar-on");
+    document.body.classList.add("emma-add-bar-on");
     if (axis === "row") {
       Object.assign(bar.style, { left: `${rect.left}px`, top: `${rect.bottom + 4}px`, width: `${rect.width}px`, height: "18px" });
     } else {
@@ -382,7 +382,7 @@ export function setupTableTools(root: HTMLElement, getCrepe: () => Crepe | undef
  */
 function setupSelectionOutline(root: HTMLElement): void {
   const outline = document.createElement("div");
-  outline.className = "okf-cell-outline";
+  outline.className = "emma-cell-outline";
   outline.hidden = true;
   document.body.append(outline);
 

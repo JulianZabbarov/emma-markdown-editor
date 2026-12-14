@@ -1,5 +1,5 @@
 /**
- * emmy, the mascot: a small pixel em square with a face that sleeps in the bottom right corner.
+ * emma, the mascot: a small pixel em square with a face that sleeps in the bottom right corner.
  * A click wakes it up: it stretches, reads a book for a few seconds and falls asleep again.
  * A right click opens a menu that can turn it off. It is white on dark themes and black on light themes.
  */
@@ -148,10 +148,10 @@ export function mascotPixels(state: MascotState, frame: number): MascotPixel[] {
   return [...px.values()];
 }
 
-/** Returns one frame as SVG markup. The pixels use the CSS variables --emmy-ink and --emmy-bg. */
+/** Returns one frame as SVG markup. The pixels use the CSS variables --emma-ink and --emma-bg. */
 export function mascotSvg(state: MascotState, frame: number): string {
   const rects = mascotPixels(state, frame)
-    .map((p) => `<rect x="${p.x}" y="${p.y}" width="1" height="1" fill="var(${p.ink ? "--emmy-ink" : "--emmy-bg"})"/>`)
+    .map((p) => `<rect x="${p.x}" y="${p.y}" width="1" height="1" fill="var(${p.ink ? "--emma-ink" : "--emma-bg"})"/>`)
     .join("");
   return `<svg viewBox="0 0 ${MASCOT_GRID} ${MASCOT_GRID}" width="40" height="40" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
 }
@@ -161,7 +161,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 /** Shows or hides the mascot. `onDeactivate` runs when the user turns it off from its menu. */
 export function setMascot(enabled: boolean, onDeactivate: () => void): void {
-  document.body.classList.toggle("emmy-mascot-on", enabled);
+  document.body.classList.toggle("emma-mascot-on", enabled);
   if (!enabled) {
     clearTimeout(timer);
     el?.remove();
@@ -171,9 +171,9 @@ export function setMascot(enabled: boolean, onDeactivate: () => void): void {
   if (el) return;
 
   const button = document.createElement("button");
-  button.className = "emmy-mascot";
-  button.title = "emmy";
-  button.setAttribute("aria-label", "emmy. Click to wake it up.");
+  button.className = "emma-mascot";
+  button.title = "emma";
+  button.setAttribute("aria-label", "emma. Click to wake it up.");
   document.body.append(button);
   el = button;
 
@@ -209,7 +209,7 @@ export function setMascot(enabled: boolean, onDeactivate: () => void): void {
     openMenu(new DOMRect(e.clientX, e.clientY, 0, 0), [
       { label: "Wake up", onSelect: wake },
       "separator",
-      { label: "Deactivate emmy", onSelect: onDeactivate },
+      { label: "Deactivate emma", onSelect: onDeactivate },
     ]);
   });
   run();

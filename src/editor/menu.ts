@@ -42,22 +42,22 @@ let closeOpenMenu: (() => void) | undefined;
 
 function buildLevel(entries: MenuEntry[]): Level {
   const el = document.createElement("div");
-  el.className = "okf-menu okf-menu-pop";
+  el.className = "emma-menu emma-menu-pop";
   const rows: Row[] = [];
   for (const entry of entries) {
     if (entry === "separator") {
       const line = document.createElement("div");
-      line.className = "okf-menu-sep";
+      line.className = "emma-menu-sep";
       el.append(line);
       continue;
     }
     const item = document.createElement("div");
-    item.className = `okf-menu-item${entry.disabled ? " disabled" : ""}`;
+    item.className = `emma-menu-item${entry.disabled ? " disabled" : ""}`;
     item.innerHTML =
-      `<span class="okf-menu-icon">${entry.icon ?? ""}</span><span class="okf-menu-label">${escapeHtml(entry.label)}</span>` +
-      (entry.shortcut ? `<span class="okf-menu-shortcut">${escapeHtml(entry.shortcut)}</span>` : "") +
-      (entry.checked ? `<span class="okf-menu-check">${ICONS.check}</span>` : "") +
-      (entry.submenu ? `<span class="okf-menu-arrow">${ICONS.chevron}</span>` : "");
+      `<span class="emma-menu-icon">${entry.icon ?? ""}</span><span class="emma-menu-label">${escapeHtml(entry.label)}</span>` +
+      (entry.shortcut ? `<span class="emma-menu-shortcut">${escapeHtml(entry.shortcut)}</span>` : "") +
+      (entry.checked ? `<span class="emma-menu-check">${ICONS.check}</span>` : "") +
+      (entry.submenu ? `<span class="emma-menu-arrow">${ICONS.chevron}</span>` : "");
     el.append(item);
     rows.push({ entry, el: item });
   }
@@ -151,7 +151,7 @@ export function openMenu(anchor: HTMLElement | DOMRect, entries: MenuEntry[]): v
     // Keep the focus in the editor, so that the table selection stays.
     level.el.addEventListener("mousedown", (e) => e.preventDefault());
     level.el.addEventListener("mousemove", (e) => {
-      const el = (e.target as HTMLElement).closest<HTMLElement>(".okf-menu-item");
+      const el = (e.target as HTMLElement).closest<HTMLElement>(".emma-menu-item");
       const index = level.rows.findIndex((r) => r.el === el);
       if (index < 0 || index === level.active) return;
       setActive(level, level.rows[index].entry.disabled ? -1 : index);
@@ -159,7 +159,7 @@ export function openMenu(anchor: HTMLElement | DOMRect, entries: MenuEntry[]): v
       else closeAfter(depth);
     });
     level.el.addEventListener("click", (e) => {
-      const el = (e.target as HTMLElement).closest<HTMLElement>(".okf-menu-item");
+      const el = (e.target as HTMLElement).closest<HTMLElement>(".emma-menu-item");
       const index = level.rows.findIndex((r) => r.el === el);
       if (index >= 0) choose(depth, index, false);
     });

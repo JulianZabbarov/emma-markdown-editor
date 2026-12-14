@@ -53,7 +53,7 @@ function readLine(nodes: MdNode[]): Line {
 }
 
 /** Returns the plugin that sets a list in a cell on Tab. */
-const cellTab = $useKeymap("okfCellTab", {
+const cellTab = $useKeymap("emmaCellTab", {
   Indent: {
     shortcuts: "Tab",
     command: (ctx) => () => {
@@ -87,7 +87,7 @@ function inListItem(ctx: Ctx): boolean {
 }
 
 /** Enter leaves the table, except in a list, where it starts the next item. */
-const cellEnter = $useKeymap("okfCellEnter", {
+const cellEnter = $useKeymap("emmaCellEnter", {
   CellEnter: {
     shortcuts: "Enter",
     command: (ctx) => () => (inListItem(ctx) ? false : ctx.get(commandsCtx).call(exitTable.key)),

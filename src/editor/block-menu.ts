@@ -28,7 +28,7 @@ import { BLOCK_ICONS, LABELS as SLASH_LABELS, ORDER as SLASH_ORDER } from "./sla
 /** The kinds of block that the two buttons switch between. */
 type Kind = "text" | "h1" | "h2" | "h3" | "bullet-list" | "ordered-list" | "task-list" | "quote" | "code";
 
-const chevron = `<svg class="okf-bt-chevron" viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>`;
+const chevron = `<svg class="emma-bt-chevron" viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>`;
 
 const HEADING_KEY = "block-type";
 const LIST_KEY = "list-type";
@@ -133,7 +133,7 @@ function syncLabel(ctx: Ctx): void {
     const holder = target?.firstElementChild ?? target;
     if (!holder || holder.getAttribute("data-kind") === kind) return;
     holder.setAttribute("data-kind", kind);
-    holder.innerHTML = `<span class="okf-bt-label">${headingLabel(kind)}</span>${chevron}`;
+    holder.innerHTML = `<span class="emma-bt-label">${headingLabel(kind)}</span>${chevron}`;
   });
 }
 
@@ -141,7 +141,7 @@ function syncLabel(ctx: Ctx): void {
 export function blockToolbarItems(): Record<string, Omit<ToolbarItem, "keymap"> & { onRun: (ctx: Ctx) => void }> {
   return {
     [HEADING_KEY]: {
-      icon: `<span class="okf-bt-label">Aa</span>${chevron}`,
+      icon: `<span class="emma-bt-label">Aa</span>${chevron}`,
       label: "Turn into",
       active: (ctx) => {
         syncLabel(ctx);
@@ -155,7 +155,7 @@ export function blockToolbarItems(): Record<string, Omit<ToolbarItem, "keymap"> 
       },
     },
     [LIST_KEY]: {
-      icon: `<span class="okf-bt-label">${BLOCK_ICONS["bullet-list"]}</span>${chevron}`,
+      icon: `<span class="emma-bt-label">${BLOCK_ICONS["bullet-list"]}</span>${chevron}`,
       label: "Lists",
       active: () => false,
       onRun: (ctx) => {

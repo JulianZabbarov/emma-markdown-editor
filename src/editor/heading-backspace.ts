@@ -37,7 +37,7 @@ export function headingBackspace(state: EditorState): Transaction | "keep" | nul
 }
 
 /** Keymap for Backspace in headings. It runs before the keymap that turns a heading into text. */
-export const headingBackspaceKeymap = $useKeymap("okfHeadingBackspace", {
+export const headingBackspaceKeymap = $useKeymap("emmaHeadingBackspace", {
   HeadingBackspace: {
     shortcuts: "Backspace",
     priority: 100,

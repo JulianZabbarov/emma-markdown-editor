@@ -51,11 +51,11 @@ export function buildPage(assets: PageAssets, content: PageContent = { header: "
 <link rel="stylesheet" href="${assets.css}">
 <script type="module" nonce="${assets.nonce}" src="${assets.script}"></script>
 ${preload}
-<title>OKF Editor</title>
+<title>emma</title>
 </head>
 <body>
 <div id="page"><div id="header"${content.header ? "" : " hidden"}>${content.header}</div><div id="app">${content.body}</div></div>
-<script type="application/json" id="okf-initial">${scriptJson(content.initial)}</script>
+<script type="application/json" id="emma-initial">${scriptJson(content.initial)}</script>
 </body>
 </html>`;
 }

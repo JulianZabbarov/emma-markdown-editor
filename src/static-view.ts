@@ -50,9 +50,9 @@ function codeBlock(value: string): string {
 function diagramBlock(source: string, ctx: Context): string {
   const svg = ctx.diagrams(source);
   const view = svg
-    ? `<div class="okf-diagram-view">${svg.split(DIAGRAM_ID).join(`okf-static-${++ctx.count}`)}</div>`
-    : `<div class="okf-diagram-view okf-static-pending"></div>`;
-  return `<div class="milkdown-code-block"><div class="codemirror-host hidden"></div><div class="preview-panel"><div class="preview"><div class="okf-diagram">${view}</div></div></div></div>`;
+    ? `<div class="emma-diagram-view">${svg.split(DIAGRAM_ID).join(`emma-static-${++ctx.count}`)}</div>`
+    : `<div class="emma-diagram-view emma-static-pending"></div>`;
+  return `<div class="milkdown-code-block"><div class="codemirror-host hidden"></div><div class="preview-panel"><div class="preview"><div class="emma-diagram">${view}</div></div></div></div>`;
 }
 
 /** Renders a list in the structure of the list items of the editor. */
@@ -91,7 +91,7 @@ function table(node: Extract<Nodes, { type: "table" }>, ctx: Context): string {
 }
 
 /** The triangle of an open section, the same as in the editor. */
-const TOGGLE = `<span class="okf-toggle" contenteditable="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 4.5h9L8 11.5z" fill="currentColor"/></svg></span>`;
+const TOGGLE = `<span class="emma-toggle" contenteditable="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 4.5h9L8 11.5z" fill="currentColor"/></svg></span>`;
 
 /** Renders sibling blocks with the indentation of collapsible sections. Every section shows open. */
 function sectionBlocks(blocks: RootContent[], ctx: Context): string {
@@ -105,7 +105,7 @@ function sectionBlocks(blocks: RootContent[], ctx: Context): string {
     .map((block, i) => {
       const html = render(block, ctx);
       const indent = layout[i].indent;
-      return indent ? `<div class="okf-indented" style="--okf-indent: ${indent * SECTION_INDENT}px">${html}</div>` : html;
+      return indent ? `<div class="emma-indented" style="--emma-indent: ${indent * SECTION_INDENT}px">${html}</div>` : html;
     })
     .join("");
 }
@@ -117,7 +117,7 @@ function render(node: Nodes | RootContent, ctx: Context): string {
       return sectionBlocks(node.children, ctx);
     case "heading": {
       const toggle = isCollapsibleHeading(node) ? TOGGLE : "";
-      const cls = toggle ? ' class="okf-toggle-block"' : "";
+      const cls = toggle ? ' class="emma-toggle-block"' : "";
       return `<h${node.depth}${cls}>${toggle}${children(node, ctx)}</h${node.depth}>`;
     }
     case "paragraph":
@@ -185,5 +185,5 @@ export function renderStaticBody(markdown: string, diagrams: DiagramLookup = () 
   } catch {
     html = "";
   }
-  return `<div class="milkdown okf-static"><div class="ProseMirror editor">${html}</div></div>`;
+  return `<div class="milkdown emma-static"><div class="ProseMirror editor">${html}</div></div>`;
 }

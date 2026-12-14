@@ -56,7 +56,7 @@ export function moveRange(tr: Transaction, from: number, to: number, target: num
 /** Returns true when the top-level block at `pos` is hidden in a closed section. */
 function isHidden(view: EditorView, pos: number): boolean {
   const dom = view.nodeDOM(pos);
-  return dom instanceof HTMLElement && dom.classList.contains("okf-hidden");
+  return dom instanceof HTMLElement && dom.classList.contains("emma-hidden");
 }
 
 /**
@@ -105,7 +105,7 @@ function showDropLine(view: EditorView, pos: number): void {
   const y = a && b ? (a.bottom + b.top) / 2 : a ? a.bottom + 4 : b ? b.top - 4 : box.top;
   if (!dropLine) {
     dropLine = document.createElement("div");
-    dropLine.className = "okf-drop-line";
+    dropLine.className = "emma-drop-line";
     document.body.append(dropLine);
   }
   Object.assign(dropLine.style, { top: `${y - 1}px`, left: `${box.left}px`, width: `${box.width}px`, display: "block" });
@@ -113,7 +113,7 @@ function showDropLine(view: EditorView, pos: number): void {
 
 /** Hides the drop line and shows the default drop cursor again. */
 function endBlockDrag(): void {
-  document.body.classList.remove("okf-block-drag");
+  document.body.classList.remove("emma-block-drag");
   if (dropLine) dropLine.style.display = "none";
 }
 
@@ -122,7 +122,7 @@ function onDragOver(view: EditorView, event: DragEvent): boolean {
   const block = draggedBlock(view);
   if (!block) return false;
   // The default drop cursor can show places inside lists or tables. The drop line replaces it.
-  document.body.classList.add("okf-block-drag");
+  document.body.classList.add("emma-block-drag");
   event.preventDefault();
   const target = topLevelDropPos(view, event);
   if (target === null || (target >= block.from && target <= block.to)) {

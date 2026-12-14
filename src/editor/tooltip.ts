@@ -17,7 +17,7 @@ const GAP = 6;
 
 /** Controls that get a label, with a function that returns the text, or null when the control has no label. */
 const CONTROLS: [string, (el: HTMLElement) => string | null][] = [
-  ["button[title], button[data-okf-tip]", (el) => el.dataset.okfTip ?? null],
+  ["button[title], button[data-emma-tip]", (el) => el.dataset.emmaTip ?? null],
   [".milkdown-code-block .copy-button", () => "Copy code"],
   [
     ".milkdown-code-block .preview-toggle-button",
@@ -30,7 +30,7 @@ const SELECTOR = CONTROLS.map(([selector]) => selector).join(", ");
 /** Returns the label text for a control. A native title moves into a data attribute, so the browser does not show its own tooltip. */
 function labelOf(el: HTMLElement): string | null {
   if (el.title) {
-    el.dataset.okfTip = el.title;
+    el.dataset.emmaTip = el.title;
     el.removeAttribute("title");
   }
   for (const [selector, text] of CONTROLS) if (el.matches(selector)) return text(el);
@@ -55,7 +55,7 @@ export function labelPosition(control: DOMRect, label: { width: number; height: 
 /** Adds the labels to all controls in the page. */
 export function setupTooltips(): void {
   const tip = document.createElement("div");
-  tip.className = "okf-tooltip";
+  tip.className = "emma-tooltip";
   document.body.append(tip);
   let current: HTMLElement | null = null;
   let showTimer: number | undefined;

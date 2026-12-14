@@ -15,7 +15,7 @@ export type Match = { from: number; to: number };
 /** The state of the search: the text to find, the matches and the index of the current match (-1 without matches). */
 export type FindState = { query: string; matches: Match[]; current: number };
 
-export const findKey = new PluginKey<FindState>("okfFind");
+export const findKey = new PluginKey<FindState>("emmaFind");
 
 const EMPTY: FindState = { query: "", matches: [], current: -1 };
 
@@ -78,7 +78,7 @@ export const findPlugin = $prose(
           if (!matches.length) return null;
           return DecorationSet.create(
             state.doc,
-            matches.map((m, i) => Decoration.inline(m.from, m.to, { class: i === current ? "okf-find-match current" : "okf-find-match" })),
+            matches.map((m, i) => Decoration.inline(m.from, m.to, { class: i === current ? "emma-find-match current" : "emma-find-match" })),
           );
         },
       },
@@ -93,7 +93,7 @@ function revealCurrent(view: EditorView): void {
   // The cursor moves to the match, so a closed section with the match opens.
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, match.from)));
   requestAnimationFrame(() => {
-    const el = view.dom.querySelector(".okf-find-match.current");
+    const el = view.dom.querySelector(".emma-find-match.current");
     if (!(el instanceof HTMLElement)) return;
     const rect = el.getBoundingClientRect();
     if (rect.top < 80 || rect.bottom > innerHeight - 40) window.scrollBy({ top: rect.top - innerHeight / 2 });
@@ -103,17 +103,17 @@ function revealCurrent(view: EditorView): void {
 /** Adds the find bar to the page. `run` runs a function with the editor view, or does nothing before the editor exists. */
 export function setupFind(run: (fn: (view: EditorView) => void) => void): void {
   const bar = document.createElement("div");
-  bar.className = "okf-find";
+  bar.className = "emma-find";
   bar.innerHTML =
-    `<span class="okf-find-icon">${ICONS.search}</span>` +
+    `<span class="emma-find-icon">${ICONS.search}</span>` +
     `<input type="text" placeholder="Find" spellcheck="false" />` +
-    `<span class="okf-find-count"></span>` +
+    `<span class="emma-find-count"></span>` +
     `<button class="tb" data-find="prev" title="Previous match (Shift+Enter)">${ICONS.chevronUp}</button>` +
     `<button class="tb" data-find="next" title="Next match (Enter)">${ICONS.chevronDown}</button>` +
     `<button class="tb" data-find="close" title="Close (Esc)">${ICONS.close}</button>`;
   document.body.append(bar);
   const input = bar.querySelector("input") as HTMLInputElement;
-  const count = bar.querySelector(".okf-find-count") as HTMLElement;
+  const count = bar.querySelector(".emma-find-count") as HTMLElement;
 
   const update = (view: EditorView): void => {
     const { matches, current } = findState(view.state);

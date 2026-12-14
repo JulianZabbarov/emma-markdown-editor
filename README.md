@@ -29,35 +29,39 @@ npm install
 npm run package
 ```
 
-In Cursor or VS Code, open the command palette and run **Extensions: Install from VSIX...**. Select `emmy-markdown-editor.vsix` in the repository folder. Then run **Developer: Reload Window**.
+In Cursor or VS Code, open the command palette and run **Extensions: Install from VSIX...**. Select `emma-markdown-editor.vsix` in the repository folder. Then run **Developer: Reload Window**.
+
+### Upgrade from the OKF editor
+
+The extension used to be called OKF Markdown Editor (`okf-preview`). emma has a new extension ID, so VS Code installs it next to the old one. Uninstall **OKF Markdown Editor** in the Extensions view. If your settings contain `"*.md": "okf.editor"` under `workbench.editorAssociations`, change it to `"*.md": "emma.editor"`. The mascot setting `emmy.mascot.enabled` is now `emma.mascot.enabled`.
 
 ## Use
 
 Open a Markdown file. Then use one of these:
 
 - Click the edit icon in the editor title bar, or press `Cmd+K O` (`Ctrl+K O` on Windows and Linux). The editor opens to the side.
-- Run **OKF: Open Editor** to open it in place of the text editor.
-- Right-click the file tab and select **Reopen Editor With... > OKF Editor**.
+- Run **emma: Open Editor** to open it in place of the text editor.
+- Right-click the file tab and select **Reopen Editor With... > emma**.
 
-### Open all Markdown files with emmy
+### Open all Markdown files with emma
 
 The extension registers its editor as a default editor for `*.md` files. If Markdown files still open as text, for example because another extension also claims them or you once picked the text editor, set the default yourself. There are two ways.
 
-**In the UI:** Open any Markdown file. Right-click the file tab and select **Reopen Editor With...**. Select **Configure default editor for '*.md'...** and then **OKF Editor**.
+**In the UI:** Open any Markdown file. Right-click the file tab and select **Reopen Editor With...**. Select **Configure default editor for '*.md'...** and then **emma**.
 
 **In the settings:** Run **Preferences: Open User Settings (JSON)** and add this entry:
 
 ```json
 "workbench.editorAssociations": {
-  "*.md": "okf.editor"
+  "*.md": "emma.editor"
 }
 ```
 
 From then on every `.md` file opens in the editor. To open a file as text once, right-click its tab and select **Reopen Editor With... > Text Editor**. To go back to the text editor for all files, remove the entry or set it to `"default"`. To apply the setting to one project only, put the same entry in `.vscode/settings.json` of that project.
 
-### emmy
+### emma
 
-emmy is a small pixel em square that sleeps in the bottom right corner of the editor. Click it and it wakes up, reads its book for a few seconds and falls asleep again. It is white on dark themes and black on light themes. emmy is off by default. Turn it on with the setting **emmy: Mascot Enabled** (`emmy.mascot.enabled`). To turn it off again, right-click it and select **Deactivate emmy**. The command **emmy: Show or Hide the Mascot** turns it on and off.
+emma is a small pixel em square that sleeps in the bottom right corner of the editor. Click it and it wakes up, reads its book for a few seconds and falls asleep again. It is white on dark themes and black on light themes. emma is off by default. Turn it on with the setting **emma: Mascot Enabled** (`emma.mascot.enabled`). To turn it off again, right-click it and select **Deactivate emma**. The command **emma: Show or Hide the Mascot** turns it on and off.
 
 ## Develop
 
@@ -65,7 +69,7 @@ emmy is a small pixel em square that sleeps in the bottom right corner of the ed
 | --- | --- |
 | `npm test` | Runs the unit tests for the header and the file sync. |
 | `npm run build` | Bundles the extension into `dist/` and the editor into `media/`. |
-| `npm run package` | Builds the extension and writes `emmy-markdown-editor.vsix`. |
+| `npm run package` | Builds the extension and writes `emma-markdown-editor.vsix`. |
 
 The code has these parts:
 

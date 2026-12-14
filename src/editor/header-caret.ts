@@ -32,7 +32,7 @@ function caretRect(field: HTMLElement): { left: number; top: number; height: num
 /** Adds the blinking cursor to the editable fields in `header`. */
 export function setupHeaderCaret(header: HTMLElement): void {
   const caret = document.createElement("div");
-  caret.className = "okf-header-caret";
+  caret.className = "emma-header-caret";
   caret.hidden = true;
   document.body.append(caret);
 

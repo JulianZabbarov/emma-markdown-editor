@@ -43,8 +43,8 @@ test("sectionLayout indents collapsible headings and their sections, and hides c
 
 test("renderStaticBody shows sections open, with the triangle and the indentation", () => {
   const html = renderStaticBody("## T <!-- collapsible -->\n\ntext");
-  assert.ok(html.includes('<h2 class="okf-toggle-block"><span class="okf-toggle"'));
-  assert.ok(html.includes("--okf-indent: 24px"));
+  assert.ok(html.includes('<h2 class="emma-toggle-block"><span class="emma-toggle"'));
+  assert.ok(html.includes("--emma-indent: 24px"));
   assert.ok(!html.includes("collapsible --&gt;"));
 });
 

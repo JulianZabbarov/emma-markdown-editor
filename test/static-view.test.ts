@@ -7,7 +7,7 @@ import { DIAGRAM_ID } from "../src/shared";
 
 test("renderStaticBody wraps the document like the editor", () => {
   const html = renderStaticBody("# Title\n\nSome *text*.");
-  assert.ok(html.startsWith('<div class="milkdown okf-static"><div class="ProseMirror editor">'));
+  assert.ok(html.startsWith('<div class="milkdown emma-static"><div class="ProseMirror editor">'));
   assert.ok(html.includes("<h1>Title</h1>"));
   assert.ok(html.includes("<p>Some <em>text</em>.</p>"));
 });
@@ -39,8 +39,8 @@ test("renderStaticBody shows a cached diagram with its own ID, and an empty box 
   const source = "flowchart LR\n  A --> B";
   const md = "```mermaid\n" + source + "\n```";
   const cached = renderStaticBody(md, (s) => (s === source ? `<svg id="${DIAGRAM_ID}"><style>#${DIAGRAM_ID}{}</style></svg>` : undefined));
-  assert.ok(cached.includes('<svg id="okf-static-1"><style>#okf-static-1{}</style></svg>'));
-  assert.ok(renderStaticBody(md).includes("okf-static-pending"));
+  assert.ok(cached.includes('<svg id="emma-static-1"><style>#emma-static-1{}</style></svg>'));
+  assert.ok(renderStaticBody(md).includes("emma-static-pending"));
   assert.deepEqual(mermaidSources("text\n\n" + md + "\n\n```js\nx\n```"), [source]);
 });
 
@@ -58,6 +58,6 @@ test("buildPage puts the static document, the data and the preloads into the pag
   assert.ok(page.includes('<link rel="modulepreload" href="chunks/a.js">'));
   assert.ok(page.includes('<div id="header"><div class="header-toolbar'));
   assert.ok(page.includes('<div id="app"><div>B</div></div>'));
-  assert.ok(page.includes('<script type="application/json" id="okf-initial">{"text":"x"}</script>'));
+  assert.ok(page.includes('<script type="application/json" id="emma-initial">{"text":"x"}</script>'));
   assert.ok(buildPage({ css: "c", script: "e", cspSource: "s", nonce: "n" }).includes('<div id="header" hidden></div>'));
 });

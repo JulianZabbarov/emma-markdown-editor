@@ -37,7 +37,7 @@ function followPointerInMargin(view: () => EditorView | undefined): void {
     const v = view();
     if (!v || !v.editable) return;
     const target = e.target as Element | null;
-    if (target && (v.dom.contains(target) || target.closest(".outline, .okf-menu, .milkdown-toolbar"))) return;
+    if (target && (v.dom.contains(target) || target.closest(".outline, .emma-menu, .milkdown-toolbar"))) return;
     const rect = v.dom.getBoundingClientRect();
     if (e.clientX >= rect.left || e.clientX < rect.left - MARGIN) return;
     if (e.clientY < rect.top || e.clientY > rect.bottom) return;
@@ -46,7 +46,7 @@ function followPointerInMargin(view: () => EditorView | undefined): void {
 }
 
 /** Class on the body that hides the block highlight while a handle click changes the block selection to a text selection. */
-const SELECTING_TEXT = "okf-handle-select-text";
+const SELECTING_TEXT = "emma-handle-select-text";
 
 /** Returns true when the event target is the six-dot handle. */
 function isDotHandle(e: Event): boolean {
@@ -96,7 +96,7 @@ const TOP_HANDLE_CENTER = 22;
 
 /** Returns the box of the visible button bar at the top right of a diagram or code block, or null. */
 function cornerBar(el: HTMLElement): DOMRect | null {
-  for (const bar of Array.from(el.querySelectorAll<HTMLElement>(".okf-diagram .card-toolbar, .tools"))) {
+  for (const bar of Array.from(el.querySelectorAll<HTMLElement>(".emma-diagram .card-toolbar, .tools"))) {
     const rect = bar.getBoundingClientRect();
     if (rect.height > 0) return rect;
   }
@@ -146,7 +146,7 @@ export function handlePlacement(ctx: HandleContext): "left" | "left-start" {
 /** Moves the handle of a text block down, so its center is on the center of the first line of text. */
 export function handleOffset(ctx: HandleContext): { mainAxis: number; crossAxis: number } {
   // A collapsible heading has its open or close button on the left. The handle sits left of that button.
-  const mainAxis = ctx.active.el.classList.contains("okf-toggle-block") && ctx.active.node.type.name === "heading" ? HANDLE_GAP + TOGGLE_WIDTH : HANDLE_GAP;
+  const mainAxis = ctx.active.el.classList.contains("emma-toggle-block") && ctx.active.node.type.name === "heading" ? HANDLE_GAP + TOGGLE_WIDTH : HANDLE_GAP;
   if (TOP_BLOCKS.has(ctx.active.node.type.name)) {
     const handleHeight = ctx.blockDom.getBoundingClientRect().height;
     const bar = cornerBar(ctx.active.el);

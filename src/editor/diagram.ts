@@ -170,7 +170,7 @@ const sources = new Map<string, string>();
 
 /** Draws every diagram on the page again, so it uses the colors of the current theme. */
 async function redrawDiagrams(): Promise<void> {
-  for (const view of Array.from(document.querySelectorAll<HTMLElement>(".okf-diagram-view"))) {
+  for (const view of Array.from(document.querySelectorAll<HTMLElement>(".emma-diagram-view"))) {
     const id = view.querySelector(":scope > svg")?.id;
     const text = id ? sources.get(id) : undefined;
     if (!id || text === undefined) continue;
@@ -246,7 +246,7 @@ function errorText(err: unknown): string {
  */
 export async function renderDiagram(text: string): Promise<HTMLElement> {
   const card = document.createElement("div");
-  card.className = "okf-diagram";
+  card.className = "emma-diagram";
   card.dataset.source = text;
   const bar = document.createElement("div");
   bar.className = "card-toolbar";
@@ -257,7 +257,7 @@ export async function renderDiagram(text: string): Promise<HTMLElement> {
     `<span class="sep"></span>` +
     `<button class="tb" data-action="delete" title="Delete diagram">${ICONS.trash}</button>`;
   const view = document.createElement("div");
-  view.className = "okf-diagram-view";
+  view.className = "emma-diagram-view";
   try {
     view.innerHTML = await renderSvg(text);
   } catch (err) {
@@ -283,7 +283,7 @@ export interface DiagramBlockActions {
 /** Handles clicks on diagram cards. Returns true when the event belonged to a card. */
 export function handleDiagramClick(event: MouseEvent, actions: DiagramBlockActions): boolean {
   const target = event.target as HTMLElement;
-  const card = target.closest(".okf-diagram") as HTMLElement | null;
+  const card = target.closest(".emma-diagram") as HTMLElement | null;
   if (!card) return false;
   const btn = target.closest("button[data-action]") as HTMLElement | null;
   const action = btn?.dataset.action ?? (event.type === "dblclick" ? "full" : "");

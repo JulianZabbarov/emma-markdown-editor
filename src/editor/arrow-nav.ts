@@ -26,7 +26,7 @@ const ROWS = new Set(["table_row", "table_header_row"]);
 /** The plugin state: the position of the temporary empty line, or null. */
 type TempLine = number | null;
 
-export const arrowNavKey = new PluginKey<TempLine>("okfArrowNav");
+export const arrowNavKey = new PluginKey<TempLine>("emmaArrowNav");
 
 /** Returns true for a mermaid code block. */
 export function isMermaid(node: ProseNode): boolean {

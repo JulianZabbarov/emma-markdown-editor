@@ -58,18 +58,18 @@ export function setupLinkPill(run: Run): void {
     if (!rect) return;
 
     const pill = document.createElement("div");
-    pill.className = "okf-link-pill";
+    pill.className = "emma-link-pill";
     pill.innerHTML =
       `<input type="text" spellcheck="false" placeholder="Paste link…" aria-label="Link">` +
-      `<button class="okf-link-confirm" title="Save link (Enter)" aria-label="Save link">${ICONS.confirm}</button>` +
-      `<button class="okf-link-close" title="Close (Escape)" aria-label="Close">${ICONS.close}</button>`;
+      `<button class="emma-link-confirm" title="Save link (Enter)" aria-label="Save link">${ICONS.confirm}</button>` +
+      `<button class="emma-link-close" title="Close (Escape)" aria-label="Close">${ICONS.close}</button>`;
     pill.style.left = `${rect.left}px`;
     pill.style.top = `${rect.top}px`;
     pill.style.height = `${rect.height}px`;
     // The field has the width of the toolbar or the link preview that it replaces.
     pill.style.width = `${rect.width}px`;
     document.body.append(pill);
-    document.body.classList.add("okf-link-editing");
+    document.body.classList.add("emma-link-editing");
 
     const input = pill.querySelector("input") as HTMLInputElement;
     input.value = mark ? String(mark.attrs.href ?? "") : "";
@@ -89,7 +89,7 @@ export function setupLinkPill(run: Run): void {
       close = null;
       document.removeEventListener("pointerdown", onOutside, true);
       pill.remove();
-      document.body.classList.remove("okf-link-editing");
+      document.body.classList.remove("emma-link-editing");
     };
     // Closing without a change. With `refocus`, the text is selected again and the toolbar comes back.
     close = (refocus) => {
@@ -120,8 +120,8 @@ export function setupLinkPill(run: Run): void {
         close?.(true);
       }
     });
-    pill.querySelector(".okf-link-confirm")?.addEventListener("click", confirm);
-    pill.querySelector(".okf-link-close")?.addEventListener("click", () => close?.(true));
+    pill.querySelector(".emma-link-confirm")?.addEventListener("click", confirm);
+    pill.querySelector(".emma-link-close")?.addEventListener("click", () => close?.(true));
     // The pill keeps the focus in its field when a button is pressed.
     pill.addEventListener("mousedown", (e) => {
       if ((e.target as HTMLElement).closest("button")) e.preventDefault();

@@ -57,7 +57,7 @@ export const LABELS: Record<string, string> = {
 /** Renders the menu into the container that Crepe positions under the cursor. */
 function renderMenu(context: SlashMenuRenderContext): SlashMenuRenderer {
   const root = document.createElement("div");
-  root.className = "okf-slash";
+  root.className = "emma-slash";
   context.container.append(root);
   root.addEventListener("pointerdown", (e) => e.preventDefault());
 
@@ -67,7 +67,7 @@ function renderMenu(context: SlashMenuRenderContext): SlashMenuRenderer {
 
   const highlight = (index: number, scroll: boolean) => {
     active = Math.max(0, Math.min(items.length - 1, index));
-    root.querySelectorAll<HTMLElement>(".okf-slash-item").forEach((el, i) => {
+    root.querySelectorAll<HTMLElement>(".emma-slash-item").forEach((el, i) => {
       el.classList.toggle("active", i === active);
       if (i === active && scroll) el.scrollIntoView({ block: "nearest" });
     });
@@ -108,14 +108,14 @@ function renderMenu(context: SlashMenuRenderContext): SlashMenuRenderer {
         }
         const item = byKey.get(key);
         if (!item) continue;
-        if (pendingSeparator) html += `<div class="okf-slash-sep"></div>`;
+        if (pendingSeparator) html += `<div class="emma-slash-sep"></div>`;
         pendingSeparator = false;
-        const hint = HINTS[key] ? `<span class="okf-slash-hint">${HINTS[key]}</span>` : "";
-        html += `<div class="okf-slash-item" data-i="${items.length}"><span class="okf-slash-icon">${BLOCK_ICONS[key] ?? item.icon}</span><span class="okf-slash-label">${LABELS[key] ?? item.label}</span>${hint}</div>`;
+        const hint = HINTS[key] ? `<span class="emma-slash-hint">${HINTS[key]}</span>` : "";
+        html += `<div class="emma-slash-item" data-i="${items.length}"><span class="emma-slash-icon">${BLOCK_ICONS[key] ?? item.icon}</span><span class="emma-slash-label">${LABELS[key] ?? item.label}</span>${hint}</div>`;
         items.push(item);
       }
       root.innerHTML = html;
-      root.querySelectorAll<HTMLElement>(".okf-slash-item").forEach((el) => {
+      root.querySelectorAll<HTMLElement>(".emma-slash-item").forEach((el) => {
         const index = Number(el.dataset.i);
         el.addEventListener("pointermove", () => highlight(index, false));
         el.addEventListener("click", () => context.run(items[index]));

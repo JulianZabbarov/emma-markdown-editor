@@ -1,4 +1,4 @@
-/** VS Code entry point for the OKF editor: a WYSIWYG editor for Markdown files. */
+/** VS Code entry point for the emma editor: a WYSIWYG editor for Markdown files. */
 import * as path from "node:path";
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import { buildPage } from "./page";
 import { mermaidSources, renderStaticBody } from "./static-view";
 import { minimalChange, splitDocument } from "./sync";
 
-const VIEW_TYPE = "okf.editor";
+const VIEW_TYPE = "emma.editor";
 
 type WebviewMessage =
   | { type: "ready"; theme?: string }
@@ -18,8 +18,8 @@ type WebviewMessage =
   | { type: "copy"; text: string }
   | { type: "mascot"; enabled: boolean };
 
-/** The setting that shows or hides emmy, the mascot in the corner of the editor. */
-const MASCOT_SETTING = "emmy.mascot.enabled";
+/** The setting that shows or hides emma, the mascot in the corner of the editor. */
+const MASCOT_SETTING = "emma.mascot.enabled";
 const mascotEnabled = (): boolean => vscode.workspace.getConfiguration().get<boolean>(MASCOT_SETTING, false);
 
 /** The most diagrams that the cache keeps, and the largest SVG it keeps, in characters. */
@@ -38,8 +38,8 @@ interface CachedDiagram {
  * The cache is saved in the global state of the extension.
  */
 class DiagramCache {
-  private static readonly KEY = "okf.diagramCache";
-  private static readonly THEME_KEY = "okf.diagramTheme";
+  private static readonly KEY = "emma.diagramCache";
+  private static readonly THEME_KEY = "emma.diagramTheme";
   private entries: Record<string, CachedDiagram>;
 
   constructor(private readonly state: vscode.Memento) {
@@ -79,7 +79,7 @@ class DiagramCache {
 }
 
 /** Connects one Markdown document to one editor webview. */
-class OkfEditorProvider implements vscode.CustomTextEditorProvider {
+class EmmaEditorProvider implements vscode.CustomTextEditorProvider {
   private preload: string[] | undefined;
 
   constructor(
@@ -172,7 +172,7 @@ class OkfEditorProvider implements vscode.CustomTextEditorProvider {
           await setMascotEnabled(message.enabled);
           if (!message.enabled) {
             const choice = await vscode.window.showInformationMessage(
-              "emmy is turned off. You can turn it back on with the setting “emmy: Mascot Enabled”.",
+              "emma is turned off. You can turn it back on with the setting “emma: Mascot Enabled”.",
               "Undo",
             );
             if (choice === "Undo") await setMascotEnabled(true);
@@ -189,7 +189,7 @@ class OkfEditorProvider implements vscode.CustomTextEditorProvider {
     const edit = new vscode.WorkspaceEdit();
     edit.replace(document.uri, new vscode.Range(document.positionAt(change.start), document.positionAt(change.end)), change.text);
     const applied = await vscode.workspace.applyEdit(edit);
-    if (!applied) void vscode.window.showWarningMessage("The OKF editor could not write the change to the file.");
+    if (!applied) void vscode.window.showWarningMessage("The emma editor could not write the change to the file.");
   }
 
   private async openLink(document: vscode.TextDocument, href: string): Promise<void> {
@@ -213,7 +213,7 @@ class OkfEditorProvider implements vscode.CustomTextEditorProvider {
   }
 }
 
-/** Shows or hides emmy in every editor. */
+/** Shows or hides emma in every editor. */
 async function setMascotEnabled(enabled: boolean): Promise<void> {
   await vscode.workspace.getConfiguration().update(MASCOT_SETTING, enabled, vscode.ConfigurationTarget.Global);
 }
@@ -221,7 +221,7 @@ async function setMascotEnabled(enabled: boolean): Promise<void> {
 /** Activates the extension: registers the custom editor and the commands that open it. */
 export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
-    vscode.window.registerCustomEditorProvider(VIEW_TYPE, new OkfEditorProvider(context.extensionUri, new DiagramCache(context.globalState)), {
+    vscode.window.registerCustomEditorProvider(VIEW_TYPE, new EmmaEditorProvider(context.extensionUri, new DiagramCache(context.globalState)), {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: true,
     }),
@@ -235,9 +235,9 @@ export function activate(context: vscode.ExtensionContext): void {
     void vscode.commands.executeCommand("vscode.openWith", uri, VIEW_TYPE, column);
   };
   context.subscriptions.push(
-    vscode.commands.registerCommand("okfPreview.open", open(vscode.ViewColumn.Beside)),
-    vscode.commands.registerCommand("okfPreview.openHere", open(vscode.ViewColumn.Active)),
-    vscode.commands.registerCommand("emmy.toggleMascot", () => setMascotEnabled(!mascotEnabled())),
+    vscode.commands.registerCommand("emma.open", open(vscode.ViewColumn.Beside)),
+    vscode.commands.registerCommand("emma.openHere", open(vscode.ViewColumn.Active)),
+    vscode.commands.registerCommand("emma.toggleMascot", () => setMascotEnabled(!mascotEnabled())),
   );
 }
 

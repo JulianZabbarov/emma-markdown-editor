@@ -1,5 +1,5 @@
 /**
- * Webview entry point of the OKF editor.
+ * Webview entry point of the emma editor.
  *
  * The body of the Markdown file is edited in a WYSIWYG editor (Milkdown Crepe).
  * The YAML header is shown as a properties panel and can be edited as YAML.
@@ -131,16 +131,16 @@ function editInline(target: HTMLElement, initial: string, save: (value: string) 
 
 /** Opens a small menu under `anchor` to choose the status. */
 function openStatusMenu(anchor: HTMLElement): void {
-  document.querySelector(".okf-menu")?.remove();
+  document.querySelector(".emma-menu")?.remove();
   const current = anchor.dataset.raw ?? "";
   const menu = document.createElement("div");
-  menu.className = "okf-menu";
+  menu.className = "emma-menu";
   const values = Object.keys(STATUS_ICONS);
   menu.innerHTML = values
     .map(
       (v) =>
-        `<div class="okf-menu-item status-${v}${v === current ? " active" : ""}" data-value="${v}"><span class="pill-icon">${STATUS_ICONS[v]}</span>` +
-        `<span class="okf-menu-label">${v.charAt(0).toUpperCase() + v.slice(1)}</span>${v === current ? '<span class="okf-menu-check">✓</span>' : ""}</div>`,
+        `<div class="emma-menu-item status-${v}${v === current ? " active" : ""}" data-value="${v}"><span class="pill-icon">${STATUS_ICONS[v]}</span>` +
+        `<span class="emma-menu-label">${v.charAt(0).toUpperCase() + v.slice(1)}</span>${v === current ? '<span class="emma-menu-check">✓</span>' : ""}</div>`,
     )
     .join("");
   const rect = anchor.getBoundingClientRect();
@@ -148,7 +148,7 @@ function openStatusMenu(anchor: HTMLElement): void {
   menu.style.top = `${rect.bottom + window.scrollY + 6}px`;
   document.body.append(menu);
   let active = Math.max(values.indexOf(current), 0);
-  const items = [...menu.querySelectorAll<HTMLElement>(".okf-menu-item")];
+  const items = [...menu.querySelectorAll<HTMLElement>(".emma-menu-item")];
   const highlight = () => items.forEach((el, i) => el.classList.toggle("hover", i === active));
   highlight();
   const close = () => {
@@ -173,11 +173,11 @@ function openStatusMenu(anchor: HTMLElement): void {
     if (!menu.contains(e.target as Node)) close();
   };
   menu.addEventListener("click", (e) => {
-    const item = (e.target as HTMLElement).closest<HTMLElement>(".okf-menu-item");
+    const item = (e.target as HTMLElement).closest<HTMLElement>(".emma-menu-item");
     if (item) choose(item.dataset.value ?? "");
   });
   menu.addEventListener("mousemove", (e) => {
-    const item = (e.target as HTMLElement).closest<HTMLElement>(".okf-menu-item");
+    const item = (e.target as HTMLElement).closest<HTMLElement>(".emma-menu-item");
     if (item) {
       active = items.indexOf(item);
       highlight();
@@ -329,10 +329,10 @@ function setupHandleVisibility(root: HTMLElement): void {
     const content = root.querySelector<HTMLElement>(".ProseMirror");
     if (!content) return;
     const left = content.getBoundingClientRect().left + parseFloat(getComputedStyle(content).paddingLeft || "0");
-    document.body.classList.toggle("okf-near-start", e.clientX <= left + reach);
+    document.body.classList.toggle("emma-near-start", e.clientX <= left + reach);
   };
   document.addEventListener("pointermove", update);
-  document.documentElement.addEventListener("pointerleave", () => document.body.classList.remove("okf-near-start"));
+  document.documentElement.addEventListener("pointerleave", () => document.body.classList.remove("emma-near-start"));
 }
 
 /** The toolbar button that makes a heading collapsible. It shows only while the selection is in a heading. */
@@ -341,7 +341,7 @@ const collapsibleToolbarItem = {
   label: "Collapsible heading",
   active: (ctx: Parameters<typeof runToggleCollapsible>[0]) => {
     const state = ctx.get(editorViewCtx).state;
-    document.body.classList.toggle("okf-selection-in-heading", isInHeading(state));
+    document.body.classList.toggle("emma-selection-in-heading", isInHeading(state));
     return isCollapsibleActive(state);
   },
   onRun: runToggleCollapsible,
@@ -410,7 +410,7 @@ async function createEditor(markdown: string): Promise<void> {
   crepe.on((listener) => listener.markdownUpdated(() => scheduleSend()));
   await crepe.create();
   // The editor replaces the static HTML that the page showed while the editor loaded.
-  app.querySelector(":scope > .okf-static")?.remove();
+  app.querySelector(":scope > .emma-static")?.remove();
   // The cursor moves into a heading in a closed section, and the section opens.
   setOutlineSectionOpener((heading) =>
     crepe?.editor.action((ctx) => {
@@ -496,7 +496,7 @@ for (const type of ["mousedown", "click", "dblclick"] as const) {
   app.addEventListener(
     type,
     (e) => {
-      const onButton = (e.target as HTMLElement).closest(".okf-diagram button");
+      const onButton = (e.target as HTMLElement).closest(".emma-diagram button");
       if (type === "mousedown") {
         // Keep the editor selection when a diagram button is pressed.
         if (onButton) {
@@ -520,7 +520,7 @@ app.addEventListener("mousemove", (e) => {
   if (target.closest(".cell-handle, .line-handle")) return;
   const block = target.closest<HTMLElement>(".milkdown-table-block");
   const cell = target.closest("th, td");
-  if (block && cell) block.dataset.okfAxis = cell.tagName === "TH" ? "col" : "row";
+  if (block && cell) block.dataset.emmaAxis = cell.tagName === "TH" ? "col" : "row";
 });
 
 // Near the edge of a cell, Crepe hides the column and row handles and shows its own line tools, which this editor hides.
@@ -593,7 +593,7 @@ app.addEventListener(
     if (!(e.target as HTMLElement).closest?.('.cell-handle[data-role="col-drag-handle"], .cell-handle[data-role="row-drag-handle"]')) return;
     e.dataTransfer?.setDragImage(emptyDragImage, 0, 0);
     // The drop line of the editor stays hidden while a column or a row moves.
-    document.body.classList.add("okf-table-drag");
+    document.body.classList.add("emma-table-drag");
     const handle = (e.target as HTMLElement).closest(".cell-handle") as HTMLElement;
     const block = handle.closest(".milkdown-table-block");
     const table = Array.from(block?.querySelectorAll("table") ?? []).find((t) => !t.closest(".drag-preview")) ?? null;
@@ -610,7 +610,7 @@ for (const type of ["dragend", "drop"]) {
   document.addEventListener(
     type,
     () => {
-      document.body.classList.remove("okf-table-drag", "okf-table-drag-home");
+      document.body.classList.remove("emma-table-drag", "emma-table-drag-home");
       tableDragStart = null;
     },
     true,
@@ -628,7 +628,7 @@ window.addEventListener(
     // Over the dragged column or row itself, a drop changes nothing, so the drop line stays hidden there.
     // Without this, the line jumps from one side of the column to the other when the pointer crosses the start point.
     const over = start.table && e.clientX !== 0 ? tablePartAt(start.table, start.axis, e.clientX, e.clientY) : -2;
-    if (over !== -2) document.body.classList.toggle("okf-table-drag-home", over === start.index);
+    if (over !== -2) document.body.classList.toggle("emma-table-drag-home", over === start.index);
     const atOrigin = e.clientX === 0 && e.clientY === 0;
     const nearStart = Math.abs(e.clientX - start.x) < TABLE_DRAG_DEAD_ZONE && Math.abs(e.clientY - start.y) < TABLE_DRAG_DEAD_ZONE;
     if (!atOrigin && !nearStart) return;
@@ -688,7 +688,7 @@ window.addEventListener("message", (event: MessageEvent) => {
   if (msg.type === "mascot") showMascot(msg.enabled === true);
 });
 
-/** Shows or hides emmy. Turning it off from its menu changes the setting for all editors. */
+/** Shows or hides emma. Turning it off from its menu changes the setting for all editors. */
 function showMascot(enabled: boolean): void {
   setMascot(enabled, () => vscode.postMessage({ type: "mascot", enabled: false }));
 }
@@ -704,7 +704,7 @@ interface InitialData {
 }
 const initial = (() => {
   try {
-    return JSON.parse(document.getElementById("okf-initial")?.textContent ?? "null") as InitialData | null;
+    return JSON.parse(document.getElementById("emma-initial")?.textContent ?? "null") as InitialData | null;
   } catch {
     return null;
   }

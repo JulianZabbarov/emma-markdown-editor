@@ -1,6 +1,6 @@
 {
-  "name": "okf-preview",
-  "displayName": "OKF Markdown Editor",
+  "name": "emma-markdown-editor",
+  "displayName": "emma Markdown Editor",
   "description": "WYSIWYG editor for Open Knowledge Format docs: header as properties, Linear-style Mermaid diagrams, tables and a slash menu.",
   "version": "0.2.1",
   "publisher": "adevinta-software-factory",
@@ -24,23 +24,23 @@
   "contributes": {
     "commands": [
       {
-        "command": "okfPreview.open",
-        "title": "OKF: Open Editor to the Side",
+        "command": "emma.open",
+        "title": "emma: Open Editor to the Side",
         "icon": "$(edit)"
       },
       {
-        "command": "okfPreview.openHere",
-        "title": "OKF: Open Editor"
+        "command": "emma.openHere",
+        "title": "emma: Open Editor"
       },
       {
-        "command": "emmy.toggleMascot",
-        "title": "emmy: Show or Hide the Mascot"
+        "command": "emma.toggleMascot",
+        "title": "emma: Show or Hide the Mascot"
       }
     ],
     "menus": {
       "editor/title": [
         {
-          "command": "okfPreview.open",
+          "command": "emma.open",
           "when": "resourceLangId == markdown",
           "group": "navigation"
         }
@@ -48,19 +48,19 @@
     },
     "keybindings": [
       {
-        "command": "okfPreview.open",
+        "command": "emma.open",
         "key": "ctrl+k o",
         "mac": "cmd+k o",
         "when": "editorLangId == markdown"
       },
       {
-        "command": "okfPreview.open",
+        "command": "emma.open",
         "key": "ctrl+shift+v",
         "mac": "cmd+shift+v",
         "when": "editorLangId == markdown"
       },
       {
-        "command": "okfPreview.open",
+        "command": "emma.open",
         "key": "ctrl+k v",
         "mac": "cmd+k v",
         "when": "editorLangId == markdown"
@@ -68,8 +68,8 @@
     ],
     "customEditors": [
       {
-        "viewType": "okf.editor",
-        "displayName": "OKF Editor",
+        "viewType": "emma.editor",
+        "displayName": "emma",
         "selector": [
           {
             "filenamePattern": "*.md"
@@ -79,12 +79,12 @@
       }
     ],
     "configuration": {
-      "title": "emmy",
+      "title": "emma",
       "properties": {
-        "emmy.mascot.enabled": {
+        "emma.mascot.enabled": {
           "type": "boolean",
           "default": false,
-          "description": "Show emmy, the small pixel mascot that sleeps in the bottom right corner of the editor. Click it to wake it up, right-click it to turn it off."
+          "description": "Show emma, the small pixel mascot that sleeps in the bottom right corner of the editor. Click it to wake it up, right-click it to turn it off."
         }
       }
     }
@@ -92,7 +92,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/build.mjs --test && node --test dist-test/*.test.mjs",
-    "package": "node scripts/build.mjs && vsce package --no-dependencies --allow-missing-repository --skip-license -o emmy-markdown-editor.vsix"
+    "package": "node scripts/build.mjs && vsce package --no-dependencies --allow-missing-repository --skip-license -o emma-markdown-editor.vsix"
   },
   "devDependencies": {
     "@milkdown/crepe": "^7.25.0",

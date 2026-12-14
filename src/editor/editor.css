@@ -1,5 +1,5 @@
 /*
- * OKF editor styles. Everything follows Linear's editor: its grays, its type
+ * emma editor styles. Everything follows Linear's editor: its grays, its type
  * sizes and its menus. The page background (made darker) and the accent color
  * come from the VS Code or Cursor theme. Grays are mixed from white on top of that
  * background, the same way Linear layers its surfaces.
@@ -160,15 +160,15 @@ a.pill:hover, .pill-add:hover { background: color-mix(in srgb, var(--fg) 11%, va
 
 /* ---------- Diagram cards and toolbars ---------- */
 
-.okf-diagram { position: relative; }
-.okf-diagram-view { display: flex; justify-content: center; padding: 20px; overflow-x: auto; }
+.emma-diagram { position: relative; }
+.emma-diagram-view { display: flex; justify-content: center; padding: 20px; overflow-x: auto; }
 /* The pointer stays the normal arrow over a diagram. A double click opens the full view. */
-.okf-diagram, .okf-diagram * { cursor: default; }
-.okf-diagram .tb, .okf-diagram .tb * { cursor: pointer; }
-.okf-diagram-view svg { max-width: 100%; height: auto; }
+.emma-diagram, .emma-diagram * { cursor: default; }
+.emma-diagram .tb, .emma-diagram .tb * { cursor: pointer; }
+.emma-diagram-view svg { max-width: 100%; height: auto; }
 .mermaid-error { color: #e07a7a; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; cursor: default; }
-.okf-diagram .card-toolbar { top: 6px; right: 8px; }
-.okf-diagram:hover .card-toolbar { opacity: 1; }
+.emma-diagram .card-toolbar { top: 6px; right: 8px; }
+.emma-diagram:hover .card-toolbar { opacity: 1; }
 
 .card-toolbar {
   position: absolute; top: 10px; right: 10px; z-index: 2;
@@ -261,13 +261,13 @@ a.pill:hover, .pill-add:hover { background: color-mix(in srgb, var(--fg) 11%, va
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* Rounded boxes in diagrams, like Linear. */
-.okf-diagram-view svg rect.actor,
-.okf-diagram-view svg .node rect,
-.okf-diagram-view svg rect.basic,
+.emma-diagram-view svg rect.actor,
+.emma-diagram-view svg .node rect,
+.emma-diagram-view svg rect.basic,
 .overlay svg rect.actor,
 .overlay svg .node rect,
 .overlay svg rect.basic { rx: 7px; ry: 7px; }
-.okf-diagram-view svg .cluster rect,
+.emma-diagram-view svg .cluster rect,
 .overlay svg .cluster rect { rx: 10px; ry: 10px; }
 
 /* Heading outline on the left, like Linear's document outline. */
@@ -276,7 +276,7 @@ a.pill:hover, .pill-add:hover { background: color-mix(in srgb, var(--fg) 11%, va
    The height of the window comes from the page, because 100vh also counts a horizontal scroll bar. */
 .outline-list {
   display: flex; flex-direction: column; padding: var(--outline-pad); border-radius: var(--radius-outline);
-  max-height: calc(var(--okf-viewport-height, 100vh) - 20px); box-sizing: border-box; overflow: hidden;
+  max-height: calc(var(--emma-viewport-height, 100vh) - 20px); box-sizing: border-box; overflow: hidden;
 }
 /* Only the headings scroll. The filter field stays above them, and the scroll bar never reaches it. */
 .outline-scroll {
@@ -403,7 +403,7 @@ body:has(.outline.open)::after { opacity: 1; }
 /* Block handle: small and quiet, like Linear's drag handle. */
 .milkdown .milkdown-block-handle { gap: 0; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
 /* The handle shows only when the pointer is near the start of a line, or on the handle itself. */
-body.okf-near-start .milkdown .milkdown-block-handle, .milkdown .milkdown-block-handle:hover, .milkdown .milkdown-block-handle:has(.operation-item.active) { opacity: 1; pointer-events: auto; }
+body.emma-near-start .milkdown .milkdown-block-handle, .milkdown .milkdown-block-handle:hover, .milkdown .milkdown-block-handle:has(.operation-item.active) { opacity: 1; pointer-events: auto; }
 .milkdown .milkdown-block-handle .operation-item { width: 22px; height: 22px; padding: 2px; border-radius: 5px; }
 .milkdown .milkdown-block-handle .operation-item svg { width: 18px; height: 18px; fill: var(--faint); }
 .milkdown .milkdown-block-handle .operation-item:hover { background: var(--hover); }
@@ -411,18 +411,18 @@ body.okf-near-start .milkdown .milkdown-block-handle, .milkdown .milkdown-block-
 
 /* Slash menu. */
 .milkdown .milkdown-slash-menu { background: transparent; box-shadow: none; border-radius: 0; }
-.okf-slash {
+.emma-slash {
   width: 248px; max-height: 380px; overflow-y: auto; padding: var(--menu-pad);
   background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: var(--radius-menu); box-shadow: var(--shadow);
   font: 13px var(--font); color: var(--fg);
 }
-.okf-slash-item { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: var(--radius-item); cursor: pointer; }
-.okf-slash-item.active { background: color-mix(in srgb, #fff 7%, var(--menu-bg)); }
-body.vscode-light .okf-slash-item.active { background: color-mix(in srgb, #000 5%, var(--menu-bg)); }
-.okf-slash-icon { display: inline-flex; color: var(--muted); }
-.okf-slash-label { flex: 1; font-size: 13.5px; }
-.okf-slash-hint { color: var(--faint); font-size: 12px; font-family: var(--mono); }
-.okf-slash-sep { height: 1px; background: var(--menu-border); margin: 4px 2px; }
+.emma-slash-item { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: var(--radius-item); cursor: pointer; }
+.emma-slash-item.active { background: color-mix(in srgb, #fff 7%, var(--menu-bg)); }
+body.vscode-light .emma-slash-item.active { background: color-mix(in srgb, #000 5%, var(--menu-bg)); }
+.emma-slash-icon { display: inline-flex; color: var(--muted); }
+.emma-slash-label { flex: 1; font-size: 13.5px; }
+.emma-slash-hint { color: var(--faint); font-size: 12px; font-family: var(--mono); }
+.emma-slash-sep { height: 1px; background: var(--menu-border); margin: 4px 2px; }
 
 /* Selection toolbar: a compact pill. */
 .milkdown .milkdown-toolbar {
@@ -438,10 +438,10 @@ body.vscode-light .okf-slash-item.active { background: color-mix(in srgb, #000 5
 .milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="list-type"] { width: auto; padding: 0 6px; }
 .milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="block-type"] > *,
 .milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="list-type"] > * { display: flex; align-items: center; justify-content: center; gap: 3px; width: auto; height: 100%; color: var(--muted); }
-.milkdown .milkdown-toolbar .toolbar-item .okf-bt-label { display: inline-flex; align-items: center; font: 600 14px var(--font); line-height: 1; color: inherit; }
-.milkdown .milkdown-toolbar .toolbar-item .okf-bt-label sub { font-size: 10px; vertical-align: baseline; position: relative; top: 3px; }
-.milkdown .milkdown-toolbar .toolbar-item .okf-bt-label svg, .milkdown .milkdown-toolbar .toolbar-item .okf-bt-chevron { width: 16px; height: 16px; fill: none; stroke: currentColor; }
-.milkdown .milkdown-toolbar .toolbar-item .okf-bt-chevron { width: 10px; height: 10px; }
+.milkdown .milkdown-toolbar .toolbar-item .emma-bt-label { display: inline-flex; align-items: center; font: 600 14px var(--font); line-height: 1; color: inherit; }
+.milkdown .milkdown-toolbar .toolbar-item .emma-bt-label sub { font-size: 10px; vertical-align: baseline; position: relative; top: 3px; }
+.milkdown .milkdown-toolbar .toolbar-item .emma-bt-label svg, .milkdown .milkdown-toolbar .toolbar-item .emma-bt-chevron { width: 16px; height: 16px; fill: none; stroke: currentColor; }
+.milkdown .milkdown-toolbar .toolbar-item .emma-bt-chevron { width: 10px; height: 10px; }
 .milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="block-type"]:hover > *, .milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="list-type"]:hover > * { color: var(--fg); }
 .milkdown .milkdown-toolbar .divider { height: 16px; margin: 0 4px; background: var(--menu-border); }
 
@@ -482,7 +482,7 @@ body.vscode-light .okf-slash-item.active { background: color-mix(in srgb, #000 5
 .milkdown .milkdown-table-block .cell-handle .button-group button:hover { background: var(--hover); border-radius: 6px; }
 .milkdown .milkdown-table-block .cell-handle .button-group button:hover svg { fill: var(--fg); }
 .milkdown .milkdown-table-block .line-handle { background: var(--accent-strong); }
-body.okf-table-drag-home .milkdown .milkdown-table-block .line-handle { visibility: hidden !important; }
+body.emma-table-drag-home .milkdown .milkdown-table-block .line-handle { visibility: hidden !important; }
 /* No line or plus shows when the pointer is on the edge of a row or a column. The menus insert rows and columns. */
 .milkdown .milkdown-table-block .line-handle[data-display-type="tool"] { display: none !important; }
 .milkdown .milkdown-table-block .line-handle .add-button { background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 6px; }
@@ -554,30 +554,30 @@ body.okf-table-drag-home .milkdown .milkdown-table-block .line-handle { visibili
 .milkdown .milkdown-code-block .preview-label { padding: 6px 12px 0; }
 
 /* A diagram card shows only the diagram. Its toolbar appears on hover, like in Linear. */
-.milkdown .milkdown-code-block:has(.okf-diagram):has(.codemirror-host.hidden) .tools { display: none; }
-.milkdown .milkdown-code-block:has(.okf-diagram):has(.codemirror-host.hidden) .preview-label { display: none; }
-.okf-diagram .card-toolbar { top: 10px; right: 10px; }
+.milkdown .milkdown-code-block:has(.emma-diagram):has(.codemirror-host.hidden) .tools { display: none; }
+.milkdown .milkdown-code-block:has(.emma-diagram):has(.codemirror-host.hidden) .preview-label { display: none; }
+.emma-diagram .card-toolbar { top: 10px; right: 10px; }
 
 /*
  * A diagram shows either the diagram or its code, never both. The code view keeps the toolbar of the
  * diagram view (copy, code, full screen, delete), and its code button is on. That button switches back.
  */
-.milkdown .milkdown-code-block:has(.okf-diagram) { position: relative; }
-.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .tools,
-.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .preview-divider,
-.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .preview-label,
-.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .okf-diagram-view { display: none; }
+.milkdown .milkdown-code-block:has(.emma-diagram) { position: relative; }
+.milkdown .milkdown-code-block:has(.emma-diagram):not(:has(.codemirror-host.hidden)) .tools,
+.milkdown .milkdown-code-block:has(.emma-diagram):not(:has(.codemirror-host.hidden)) .preview-divider,
+.milkdown .milkdown-code-block:has(.emma-diagram):not(:has(.codemirror-host.hidden)) .preview-label,
+.milkdown .milkdown-code-block:has(.emma-diagram):not(:has(.codemirror-host.hidden)) .emma-diagram-view { display: none; }
 /* The diagram card has no size in the code view, so its toolbar positions itself against the code block. */
-.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .preview-panel,
-.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .preview,
-.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .okf-diagram { position: static; height: 0; padding: 0; overflow: visible; }
-.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .okf-diagram .card-toolbar { opacity: 1; z-index: 3; }
-.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .okf-diagram .tb[data-action="code"] { background: var(--hover); color: var(--fg); }
-.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .codemirror-host { padding: 14px 0; }
-.milkdown .milkdown-code-block:has(.okf-diagram):not(:has(.codemirror-host.hidden)) .cm-content { padding-right: 160px; }
+.milkdown .milkdown-code-block:has(.emma-diagram):not(:has(.codemirror-host.hidden)) .preview-panel,
+.milkdown .milkdown-code-block:has(.emma-diagram):not(:has(.codemirror-host.hidden)) .preview,
+.milkdown .milkdown-code-block:has(.emma-diagram):not(:has(.codemirror-host.hidden)) .emma-diagram { position: static; height: 0; padding: 0; overflow: visible; }
+.milkdown .milkdown-code-block:has(.emma-diagram):not(:has(.codemirror-host.hidden)) .emma-diagram .card-toolbar { opacity: 1; z-index: 3; }
+.milkdown .milkdown-code-block:has(.emma-diagram):not(:has(.codemirror-host.hidden)) .emma-diagram .tb[data-action="code"] { background: var(--hover); color: var(--fg); }
+.milkdown .milkdown-code-block:has(.emma-diagram):not(:has(.codemirror-host.hidden)) .codemirror-host { padding: 14px 0; }
+.milkdown .milkdown-code-block:has(.emma-diagram):not(:has(.codemirror-host.hidden)) .cm-content { padding-right: 160px; }
 
 /* Mermaid labels use HTML paragraphs. Keep the editor's paragraph spacing out of them. */
-.milkdown .ProseMirror .okf-diagram svg p,
+.milkdown .ProseMirror .emma-diagram svg p,
 .overlay svg p { margin: 0; padding: 0; line-height: 1.5; font-size: inherit; }
 
 /* ---------- Editable header ---------- */
@@ -591,26 +591,26 @@ body.okf-table-drag-home .milkdown .milkdown-table-block .line-handle { visibili
   border: none; outline: none; box-shadow: none; background: transparent; color: var(--fg); font: inherit; padding: 0; margin: 0; min-width: 4ch; box-sizing: content-box;
 }
 .pill-add-small { padding: 0 8px; }
-.okf-menu {
+.emma-menu {
   position: absolute; z-index: 100; min-width: 180px; padding: var(--menu-pad);
   background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: var(--radius-menu); box-shadow: var(--shadow);
   font: 13.5px var(--font); color: var(--fg);
 }
-.okf-menu-item { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: var(--radius-item); cursor: pointer; }
-.okf-menu-item.hover { background: color-mix(in srgb, #fff 7%, var(--menu-bg)); }
-body.vscode-light .okf-menu-item.hover { background: color-mix(in srgb, #000 5%, var(--menu-bg)); }
-.okf-menu-label { flex: 1; }
-.okf-menu-check { color: var(--muted); font-size: 12px; }
+.emma-menu-item { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: var(--radius-item); cursor: pointer; }
+.emma-menu-item.hover { background: color-mix(in srgb, #fff 7%, var(--menu-bg)); }
+body.vscode-light .emma-menu-item.hover { background: color-mix(in srgb, #000 5%, var(--menu-bg)); }
+.emma-menu-label { flex: 1; }
+.emma-menu-check { color: var(--muted); font-size: 12px; }
 
 /* Menu of the table handles: icons, shortcuts, separators, and sub-menus. */
-.okf-menu-pop { min-width: 200px; user-select: none; }
-.okf-menu-icon { display: inline-flex; flex: none; width: 16px; color: var(--muted); }
-.okf-menu-item.disabled { opacity: 0.4; cursor: default; }
-.okf-menu-sep { height: 1px; margin: 4px 0; background: var(--menu-border); }
-.okf-menu-shortcut { margin-left: 18px; color: var(--faint); font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
-.okf-menu-arrow, .okf-menu-check { display: inline-flex; color: var(--faint); }
-.okf-menu-arrow svg, .okf-menu-check svg { width: 13px; height: 13px; }
-.okf-menu-check { color: var(--muted); }
+.emma-menu-pop { min-width: 200px; user-select: none; }
+.emma-menu-icon { display: inline-flex; flex: none; width: 16px; color: var(--muted); }
+.emma-menu-item.disabled { opacity: 0.4; cursor: default; }
+.emma-menu-sep { height: 1px; margin: 4px 0; background: var(--menu-border); }
+.emma-menu-shortcut { margin-left: 18px; color: var(--faint); font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
+.emma-menu-arrow, .emma-menu-check { display: inline-flex; color: var(--faint); }
+.emma-menu-arrow svg, .emma-menu-check svg { width: 13px; height: 13px; }
+.emma-menu-check { color: var(--muted); }
 
 /* The handle of a column or a row shows three dots. A click opens the menu, so the library's own buttons stay hidden. */
 .milkdown .milkdown-table-block .cell-handle .button-group { display: none !important; }
@@ -630,32 +630,32 @@ body.vscode-light .okf-menu-item.hover { background: color-mix(in srgb, #000 5%,
 }
 
 /* A bar below and beside a table adds a row or a column at the end. */
-.okf-add-bar {
+.emma-add-bar {
   position: fixed; z-index: 60; border-radius: 8px; cursor: pointer;
   background: color-mix(in srgb, var(--fg) 4%, var(--bg));
 }
-.okf-add-bar:hover { background: color-mix(in srgb, var(--fg) 8%, var(--bg)); }
-.okf-add-bar[hidden] { display: none; }
-.okf-add-plus {
+.emma-add-bar:hover { background: color-mix(in srgb, var(--fg) 8%, var(--bg)); }
+.emma-add-bar[hidden] { display: none; }
+.emma-add-plus {
   position: absolute; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;
   color: var(--muted); transform: translate(-50%, -50%);
 }
-.okf-add-bar:hover .okf-add-plus { color: var(--fg); }
-.okf-add-plus svg { width: 12px; height: 12px; }
-.okf-add-row .okf-add-plus { top: 50%; left: 50%; }
-.okf-add-col .okf-add-plus { left: 50%; top: 50%; }
+.emma-add-bar:hover .emma-add-plus { color: var(--fg); }
+.emma-add-plus svg { width: 12px; height: 12px; }
+.emma-add-row .emma-add-plus { top: 50%; left: 50%; }
+.emma-add-col .emma-add-plus { left: 50%; top: 50%; }
 
 /* No line shows where a dragged column or row would drop. The table shows its own indicator. */
-body.okf-table-drag .crepe-drop-cursor, body.okf-block-drag .crepe-drop-cursor { display: none !important; }
+body.emma-table-drag .crepe-drop-cursor, body.emma-block-drag .crepe-drop-cursor { display: none !important; }
 /* The line that shows where a dragged heading or divider lands. */
-.okf-drop-line { position: fixed; z-index: 60; height: 2px; border-radius: 2px; background: var(--accent); pointer-events: none; display: none; }
-.okf-add-tip {
+.emma-drop-line { position: fixed; z-index: 60; height: 2px; border-radius: 2px; background: var(--accent); pointer-events: none; display: none; }
+.emma-add-tip {
   position: absolute; padding: 6px 10px; border-radius: 8px; white-space: nowrap; pointer-events: none;
   font: 13px var(--font); color: var(--fg); background: var(--menu-bg); border: 1px solid var(--menu-border);
 }
-.okf-add-row .okf-add-tip { top: calc(100% + 12px); left: 50%; transform: translateX(-50%); }
-.okf-add-col .okf-add-tip { left: calc(100% + 12px); top: 50%; transform: translateY(-50%); }
-.okf-add-col.flip .okf-add-tip { left: auto; right: calc(100% + 12px); }
+.emma-add-row .emma-add-tip { top: calc(100% + 12px); left: 50%; transform: translateX(-50%); }
+.emma-add-col .emma-add-tip { left: calc(100% + 12px); top: 50%; transform: translateY(-50%); }
+.emma-add-col.flip .emma-add-tip { left: auto; right: calc(100% + 12px); }
 
 /* ---------- Lists, drag and drop, table handles ---------- */
 .milkdown .milkdown-list-item-block li .label-wrapper,
@@ -666,8 +666,8 @@ body.okf-table-drag .crepe-drop-cursor, body.okf-block-drag .crepe-drop-cursor {
 .milkdown .milkdown-block-handle .operation-item.active { background: color-mix(in srgb, var(--accent) 25%, transparent); }
 
 /* A table shows the handle for columns or for rows, never both. The header row shows the column handle. */
-.milkdown .milkdown-table-block[data-okf-axis="row"] .cell-handle[data-role="col-drag-handle"]:not(:has(.button-group[data-show="true"])),
-.milkdown .milkdown-table-block[data-okf-axis="col"] .cell-handle[data-role="row-drag-handle"]:not(:has(.button-group[data-show="true"])) {
+.milkdown .milkdown-table-block[data-emma-axis="row"] .cell-handle[data-role="col-drag-handle"]:not(:has(.button-group[data-show="true"])),
+.milkdown .milkdown-table-block[data-emma-axis="col"] .cell-handle[data-role="row-drag-handle"]:not(:has(.button-group[data-show="true"])) {
   opacity: 0 !important; pointer-events: none;
 }
 
@@ -703,13 +703,13 @@ body.okf-table-drag .crepe-drop-cursor, body.okf-block-drag .crepe-drop-cursor {
 .milkdown .milkdown-code-block .language-picker:empty { display: none; }
 
 /* Every pop-up with a single row of content is a pill: tooltips, toolbars, the link pop-up and toasts. */
-.okf-add-tip,
+.emma-add-tip,
 .milkdown .milkdown-toolbar,
 .milkdown .milkdown-link-preview,
 .milkdown .milkdown-link-edit,
 .milkdown .milkdown-table-block .cell-handle .button-group,
 .toast { border-radius: 999px !important; }
-.okf-add-tip { padding: 6px 14px; }
+.emma-add-tip { padding: 6px 14px; }
 /* A round button in a pill is concentric only when the gap is the same on every side: 1px border + 2px padding + 1px margin. */
 .milkdown .milkdown-toolbar { padding: 2px; }
 .milkdown .milkdown-toolbar .toolbar-item,
@@ -738,8 +738,8 @@ body.okf-table-drag .crepe-drop-cursor, body.okf-block-drag .crepe-drop-cursor {
 .outline.open::before { right: 0; }
 
 /* A diagram in preview has the page background. Only the raw code view keeps the card color. */
-.milkdown .milkdown-code-block:has(.okf-diagram):has(.codemirror-host.hidden) { background: var(--bg) !important; }
-.milkdown .milkdown-code-block:has(.okf-diagram):has(.codemirror-host.hidden) :is(.preview-panel, .preview, .okf-diagram) { background: transparent !important; }
+.milkdown .milkdown-code-block:has(.emma-diagram):has(.codemirror-host.hidden) { background: var(--bg) !important; }
+.milkdown .milkdown-code-block:has(.emma-diagram):has(.codemirror-host.hidden) :is(.preview-panel, .preview, .emma-diagram) { background: transparent !important; }
 
 /* Line numbers sit inside the code block with room on the left, right-aligned, and the code starts after a clear gap. */
 .milkdown .milkdown-code-block .cm-gutters { padding-left: 10px; font: 13px/1.65 var(--mono); }
@@ -771,11 +771,11 @@ body.okf-table-drag .crepe-drop-cursor, body.okf-block-drag .crepe-drop-cursor {
 .milkdown .ProseMirror > :is(h1, h2, h3) + .ProseMirror-widget + :is(.milkdown-table-block, .milkdown-code-block) { margin-top: 18px !important; }
 
 /* Only one control shows at a time. While a bar that adds a row or a column shows, the table handles and the block handle are hidden. */
-body.okf-add-bar-on .milkdown .milkdown-table-block .cell-handle,
-body.okf-add-bar-on .milkdown .milkdown-block-handle { opacity: 0 !important; pointer-events: none !important; transition: none !important; }
+body.emma-add-bar-on .milkdown .milkdown-table-block .cell-handle,
+body.emma-add-bar-on .milkdown .milkdown-block-handle { opacity: 0 !important; pointer-events: none !important; transition: none !important; }
 
 /* The "Add row" tooltip sits next to the plus, inside the space between the table and the next block, so it never covers text. */
-.okf-add-row .okf-add-tip { top: 50%; left: calc(100% + 8px); transform: translateY(-50%); padding: 3px 10px; font-size: 12px; line-height: 14px; }
+.emma-add-row .emma-add-tip { top: 50%; left: calc(100% + 8px); transform: translateY(-50%); padding: 3px 10px; font-size: 12px; line-height: 14px; }
 
 /* The handles that move a column or a row are gray. */
 .milkdown .milkdown-table-block .cell-handle { background: color-mix(in srgb, var(--fg) 28%, var(--bg)) !important; }
@@ -789,9 +789,9 @@ body.okf-add-bar-on .milkdown .milkdown-block-handle { opacity: 0 !important; po
 
 /* Selected cells show one outline around the selection, not a lighter background. */
 .milkdown .milkdown-table-block .selectedCell::after { background-color: transparent !important; opacity: 0 !important; }
-.okf-cell-outline { position: fixed; z-index: 5; pointer-events: none; border: 1.5px solid var(--accent-strong); box-sizing: border-box; }
-.okf-cell-outline[hidden] { display: none; }
-body.okf-table-drag .okf-cell-outline { display: none; }
+.emma-cell-outline { position: fixed; z-index: 5; pointer-events: none; border: 1.5px solid var(--accent-strong); box-sizing: border-box; }
+.emma-cell-outline[hidden] { display: none; }
+body.emma-table-drag .emma-cell-outline { display: none; }
 
 /* A quote has the same space above and below it. The space is padding, so it does not merge with the margin of a heading above. */
 .milkdown .ProseMirror blockquote { margin: 0 !important; padding-top: 6px !important; padding-bottom: 6px !important; }
@@ -805,93 +805,93 @@ body.okf-table-drag .okf-cell-outline { display: none; }
 
 /* Header fields: the browser caret is hidden, and a cursor like the one in the editor body blinks in its place. */
 #header [contenteditable]:not(.cm-content) { caret-color: transparent !important; }
-.okf-header-caret { position: fixed; z-index: 6; pointer-events: none; border-left: 2px solid var(--fg); transform: translate(-1px); }
-.okf-header-caret.blink { animation: prosemirror-virtual-cursor-blink 1s linear infinite; animation-delay: 0.5s; }
+.emma-header-caret { position: fixed; z-index: 6; pointer-events: none; border-left: 2px solid var(--fg); transform: translate(-1px); }
+.emma-header-caret.blink { animation: prosemirror-virtual-cursor-blink 1s linear infinite; animation-delay: 0.5s; }
 #header[hidden] { display: none; }
 
 /* Link field: a pill at the place of the toolbar, with a close button and, once a link is typed, a save button. */
-body.okf-link-editing .milkdown-toolbar, body.okf-link-editing .milkdown-link-preview { visibility: hidden !important; }
-.okf-link-pill {
+body.emma-link-editing .milkdown-toolbar, body.emma-link-editing .milkdown-link-preview { visibility: hidden !important; }
+.emma-link-pill {
   position: fixed; z-index: 20; display: flex; align-items: center; gap: 2px; box-sizing: border-box; padding: 0 3px 0 16px;
   background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 999px; box-shadow: var(--shadow); font-family: var(--font);
 }
-.okf-link-pill input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--fg); font: inherit; font-size: 14px; padding: 0; }
-.okf-link-pill input::placeholder { color: var(--faint); }
-.okf-link-pill button {
+.emma-link-pill input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--fg); font: inherit; font-size: 14px; padding: 0; }
+.emma-link-pill input::placeholder { color: var(--faint); }
+.emma-link-pill button {
   width: 28px; height: 28px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px;
   background: transparent; color: var(--muted); cursor: pointer;
 }
-.okf-link-pill button:hover { background: var(--hover); color: var(--fg); }
-.okf-link-pill button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; }
-.okf-link-pill:not(.has-value) .okf-link-confirm { display: none; }
+.emma-link-pill button:hover { background: var(--hover); color: var(--fg); }
+.emma-link-pill button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; }
+.emma-link-pill:not(.has-value) .emma-link-confirm { display: none; }
 
 /*
  * Static view: the page shows the document as static HTML until the editor is ready.
  * The editor is built out of view below it and replaces it in one step.
  */
-#app:has(> .okf-static) { position: relative; }
+#app:has(> .emma-static) { position: relative; }
 /* A click on a link in the static view would open the link in the webview, so the static view takes no clicks. */
-.okf-static { pointer-events: none; }
-#app:has(> .okf-static) > .milkdown:not(.okf-static) { position: absolute; left: 0; right: 0; visibility: hidden; pointer-events: none; }
-.okf-static .cm-editor { position: relative; display: flex; flex-direction: column; }
-.okf-static .cm-scroller { display: flex; align-items: flex-start; overflow-x: auto; }
-.okf-static .cm-gutters { flex-shrink: 0; display: flex; }
-.okf-static .cm-gutter { display: flex; flex-direction: column; flex-shrink: 0; }
-.okf-static .cm-content { flex-grow: 2; flex-shrink: 0; display: block; white-space: pre; box-sizing: border-box; margin: 0; padding: 4px 0; }
-.okf-static .cm-line { display: block; padding: 0 2px 0 6px; }
-.okf-static .okf-static-pending { min-height: 220px; }
-.okf-static .cm-gutters { min-width: 46px; box-sizing: border-box; }
-.okf-static .cm-gutter { padding: 4px 0; }
+.emma-static { pointer-events: none; }
+#app:has(> .emma-static) > .milkdown:not(.emma-static) { position: absolute; left: 0; right: 0; visibility: hidden; pointer-events: none; }
+.emma-static .cm-editor { position: relative; display: flex; flex-direction: column; }
+.emma-static .cm-scroller { display: flex; align-items: flex-start; overflow-x: auto; }
+.emma-static .cm-gutters { flex-shrink: 0; display: flex; }
+.emma-static .cm-gutter { display: flex; flex-direction: column; flex-shrink: 0; }
+.emma-static .cm-content { flex-grow: 2; flex-shrink: 0; display: block; white-space: pre; box-sizing: border-box; margin: 0; padding: 4px 0; }
+.emma-static .cm-line { display: block; padding: 0 2px 0 6px; }
+.emma-static .emma-static-pending { min-height: 220px; }
+.emma-static .cm-gutters { min-width: 46px; box-sizing: border-box; }
+.emma-static .cm-gutter { padding: 4px 0; }
 
 /* A heading after a table or a code block starts closer to it, because the bar that adds a row already adds space. */
 .milkdown .ProseMirror > :is(.milkdown-table-block, .milkdown-code-block) + :is(h1, h2, h3) { margin-top: 34px; }
 
 /* A click on the six-dot handle marks only the text of a block. The block highlight stays hidden while the selection changes. */
-body.okf-handle-select-text .milkdown .ProseMirror .ProseMirror-selectednode { background: transparent !important; outline: none !important; box-shadow: none !important; }
-body.okf-handle-select-text .milkdown .ProseMirror .ProseMirror-selectednode::selection,
-body.okf-handle-select-text .milkdown .ProseMirror .ProseMirror-selectednode *::selection { background: transparent !important; }
+body.emma-handle-select-text .milkdown .ProseMirror .ProseMirror-selectednode { background: transparent !important; outline: none !important; box-shadow: none !important; }
+body.emma-handle-select-text .milkdown .ProseMirror .ProseMirror-selectednode::selection,
+body.emma-handle-select-text .milkdown .ProseMirror .ProseMirror-selectednode *::selection { background: transparent !important; }
 
 /* ---------- Collapsible sections ---------- */
 
 /* The toolbar button draws its icon with lines only. It shows only while the selection is in a heading. */
 .milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="collapsible"] svg { fill: none !important; }
-body:not(.okf-selection-in-heading) .milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="collapsible"] { display: none; }
+body:not(.emma-selection-in-heading) .milkdown .milkdown-toolbar .toolbar-item[data-toolbar-item="collapsible"] { display: none; }
 
 /* A collapsible heading and the blocks of its section move one step to the right. The triangle sits in that step. */
-.milkdown .ProseMirror .okf-indented { margin-left: var(--okf-indent) !important; }
-.milkdown .ProseMirror .okf-hidden { display: none !important; }
-.milkdown .ProseMirror .okf-toggle-block { position: relative; }
+.milkdown .ProseMirror .emma-indented { margin-left: var(--emma-indent) !important; }
+.milkdown .ProseMirror .emma-hidden { display: none !important; }
+.milkdown .ProseMirror .emma-toggle-block { position: relative; }
 
 /* The open or close button: a small triangle with a light circle behind it on hover. */
-.milkdown .ProseMirror .okf-toggle {
+.milkdown .ProseMirror .emma-toggle {
   position: absolute; left: -26px; top: 50%; width: 22px; height: 22px; margin-top: -11px;
   display: grid; place-items: center; border-radius: 999px; color: var(--muted); cursor: pointer; user-select: none;
   transition: background 0.12s, transform 0.12s;
 }
 /* In a heading, the button is centered on the first line of the heading text. */
-.milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) > .okf-toggle { top: 0.65em; }
-.milkdown .ProseMirror .okf-toggle:hover { background: color-mix(in srgb, var(--fg) 12%, var(--bg)); color: var(--fg); }
-.milkdown .ProseMirror .okf-toggle svg { transition: transform 0.12s; }
-.milkdown .ProseMirror .okf-toggle.closed svg { transform: rotate(-90deg); }
+.milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) > .emma-toggle { top: 0.65em; }
+.milkdown .ProseMirror .emma-toggle:hover { background: color-mix(in srgb, var(--fg) 12%, var(--bg)); color: var(--fg); }
+.milkdown .ProseMirror .emma-toggle svg { transition: transform 0.12s; }
+.milkdown .ProseMirror .emma-toggle.closed svg { transform: rotate(-90deg); }
 
 /* The pill above a triangle that opens or closes every section. */
-.okf-toggle-all {
+.emma-toggle-all {
   position: fixed; z-index: 70; height: 24px; padding: 0 10px; border-radius: 999px; white-space: nowrap;
   background: var(--menu-bg); border: 1px solid var(--menu-border); box-shadow: var(--shadow);
   color: var(--fg); font: 12px var(--font); cursor: pointer;
 }
-.okf-toggle-all:hover { background: color-mix(in srgb, var(--fg) 12%, var(--menu-bg)); }
-.okf-toggle-all[hidden] { display: none; }
+.emma-toggle-all:hover { background: color-mix(in srgb, var(--fg) 12%, var(--menu-bg)); }
+.emma-toggle-all[hidden] { display: none; }
 
 /* Placeholder of the empty first line of a section. */
-.milkdown .ProseMirror .okf-section-placeholder::before {
-  content: attr(data-okf-placeholder); position: absolute; color: var(--faint); pointer-events: none; font-weight: 400;
+.milkdown .ProseMirror .emma-section-placeholder::before {
+  content: attr(data-emma-placeholder); position: absolute; color: var(--faint); pointer-events: none; font-weight: 400;
 }
-.milkdown .ProseMirror .okf-section-placeholder { position: relative; }
-.milkdown .ProseMirror .okf-section-placeholder.crepe-placeholder::before { content: attr(data-okf-placeholder); }
+.milkdown .ProseMirror .emma-section-placeholder { position: relative; }
+.milkdown .ProseMirror .emma-section-placeholder.crepe-placeholder::before { content: attr(data-emma-placeholder); }
 
 /* The formatting toolbar hides while a closed section hides the selected text. */
-body.okf-toolbar-hidden .milkdown .milkdown-toolbar { visibility: hidden !important; }
+body.emma-toolbar-hidden .milkdown .milkdown-toolbar { visibility: hidden !important; }
 
 /* Checklists: a ticked box is as bright as the text, and the text of a ticked item turns gray. Unticked items keep the normal look. */
 .milkdown .milkdown-list-item-block li .label-wrapper .label.checked,
@@ -903,38 +903,38 @@ body.okf-toolbar-hidden .milkdown .milkdown-toolbar { visibility: hidden !import
 .milkdown .milkdown-toolbar { z-index: 65; }
 
 /* The label below a control. It appears after a short delay, and at once when the pointer moves to the next control. */
-.okf-tooltip {
+.emma-tooltip {
   position: fixed; z-index: 1000; pointer-events: none; display: none; align-items: center; gap: 8px;
   padding: 4px 8px; border-radius: 6px; white-space: nowrap; font-size: 11.5px; line-height: 16px;
   background: var(--menu-bg); border: 1px solid var(--menu-border); color: var(--fg); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
-.okf-tooltip.visible { display: flex; }
-.okf-tooltip .key { color: var(--muted); }
+.emma-tooltip.visible { display: flex; }
+.emma-tooltip .key { color: var(--muted); }
 
 /* The find bar at the top of the page. Cmd+F (Ctrl+F) opens it. It is a one-row pop-up, so a pill;
    its round buttons sit 6px from the edge (5px padding + 1px border) on the top, bottom and right. */
-.okf-find {
+.emma-find {
   position: fixed; z-index: 75; top: 12px; right: 16px; width: 380px; max-width: calc(100vw - 32px); height: 40px; box-sizing: border-box;
   display: none; align-items: center; gap: 2px; padding: 0 5px 0 14px; border-radius: var(--radius-pill);
   background: var(--menu-bg); border: 1px solid var(--menu-border); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
 }
-.okf-find.open { display: flex; }
-.okf-find-icon { display: inline-flex; color: var(--muted); margin-right: 8px; }
-.okf-find input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: var(--fg); font: inherit; font-size: 14px; padding: 0; }
-.okf-find input::placeholder { color: var(--muted); }
-.okf-find-count { color: var(--muted); font-size: 12px; white-space: nowrap; margin: 0 6px; }
-.okf-find.empty .okf-find-count { color: var(--vscode-errorForeground, #f48771); }
-.okf-find .tb { color: var(--muted); }
-.okf-find .tb:hover { color: var(--fg); }
+.emma-find.open { display: flex; }
+.emma-find-icon { display: inline-flex; color: var(--muted); margin-right: 8px; }
+.emma-find input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: var(--fg); font: inherit; font-size: 14px; padding: 0; }
+.emma-find input::placeholder { color: var(--muted); }
+.emma-find-count { color: var(--muted); font-size: 12px; white-space: nowrap; margin: 0 6px; }
+.emma-find.empty .emma-find-count { color: var(--vscode-errorForeground, #f48771); }
+.emma-find .tb { color: var(--muted); }
+.emma-find .tb:hover { color: var(--fg); }
 /* Matches in the document have only a frame, so the text stays easy to read. The frame of the current match is brighter. */
-.milkdown .ProseMirror .okf-find-match { border-radius: 3px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
-.milkdown .ProseMirror .okf-find-match.current { box-shadow: 0 0 0 1.5px var(--accent); }
+.milkdown .ProseMirror .emma-find-match { border-radius: 3px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.milkdown .ProseMirror .emma-find-match.current { box-shadow: 0 0 0 1.5px var(--accent); }
 
-/* ---------- emmy, the mascot in the bottom right corner ---------- */
+/* ---------- emma, the mascot in the bottom right corner ---------- */
 
-.emmy-mascot {
-  --emmy-ink: #fff;
-  --emmy-bg: var(--bg);
+.emma-mascot {
+  --emma-ink: #fff;
+  --emma-bg: var(--bg);
   position: fixed;
   right: 14px;
   bottom: 10px;
@@ -945,9 +945,9 @@ body.okf-toolbar-hidden .milkdown .milkdown-toolbar { visibility: hidden !import
   cursor: pointer;
   line-height: 0;
 }
-body.vscode-light .emmy-mascot,
-body.vscode-high-contrast-light .emmy-mascot { --emmy-ink: #000; }
-.emmy-mascot:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-.emmy-mascot svg { display: block; }
+body.vscode-light .emma-mascot,
+body.vscode-high-contrast-light .emma-mascot { --emma-ink: #000; }
+.emma-mascot:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.emma-mascot svg { display: block; }
 /* Toasts stack above the mascot instead of covering it. */
-body.emmy-mascot-on .toasts { bottom: 60px; }
+body.emma-mascot-on .toasts { bottom: 60px; }

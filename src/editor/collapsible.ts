@@ -26,7 +26,7 @@ const CONTENT_PLACEHOLDER = "Add section content…";
 // ---------------------------------------------------------------------------------------------------------------
 
 /** Reads the markers of collapsible headings when the editor reads Markdown. */
-export const collapsibleRemark = $remark("okfCollapsible", () => () => (tree: unknown) => readCollapsibles(tree as Root));
+export const collapsibleRemark = $remark("emmaCollapsible", () => () => (tree: unknown) => readCollapsibles(tree as Root));
 
 /** Adds the collapsible attribute to headings and reads and writes the marker at the end of the heading line. */
 export function configureCollapsibleHeading(ctx: Ctx): void {
@@ -151,24 +151,24 @@ function layoutBlocks(doc: ProseNode, collapsed: ReadonlySet<number>, out: Layou
     const classes: string[] = [];
     const attrs: Record<string, string> = {};
     if (indent) {
-      classes.push("okf-indented");
-      attrs.style = `--okf-indent: ${indent * SECTION_INDENT}px`;
+      classes.push("emma-indented");
+      attrs.style = `--emma-indent: ${indent * SECTION_INDENT}px`;
     }
     if (hidden) {
-      classes.push("okf-hidden");
+      classes.push("emma-hidden");
       const ownerPos = items[owner]?.pos;
       if (ownerPos !== undefined) out.hidden.push({ owner: ownerPos, from: pos, to: pos + node.nodeSize });
     }
     if (node.type.name === "heading" && node.attrs.collapsible === true) {
-      classes.push("okf-toggle-block");
-      if (collapsed.has(pos)) classes.push("okf-collapsed");
+      classes.push("emma-toggle-block");
+      if (collapsed.has(pos)) classes.push("emma-collapsed");
       out.toggles.push({ pos, node });
     }
     // The empty first line of a section shows a placeholder.
     const firstOfHeading = owner >= 0 && owner === i - 1 && items[owner].node.type.name === "heading";
     if (firstOfHeading && isEmptyParagraph(node)) {
-      classes.push("okf-section-placeholder");
-      attrs["data-okf-placeholder"] = CONTENT_PLACEHOLDER;
+      classes.push("emma-section-placeholder");
+      attrs["data-emma-placeholder"] = CONTENT_PLACEHOLDER;
     }
     if (classes.length) out.decorations.push(Decoration.node(pos, pos + node.nodeSize, { ...attrs, class: classes.join(" ") }));
   });
@@ -193,7 +193,7 @@ interface CollapseState {
 /** A change of the closed sections, sent as transaction meta. */
 type CollapseMeta = { toggle: number } | { all: "open" | "close" };
 
-export const collapseKey = new PluginKey<CollapseState>("okfCollapse");
+export const collapseKey = new PluginKey<CollapseState>("emmaCollapse");
 
 /** Returns the positions of every collapsible heading. */
 function allToggles(doc: ProseNode): number[] {
@@ -238,7 +238,7 @@ class AllPill {
   constructor() {
     this.el = document.createElement("button");
     this.el.type = "button";
-    this.el.className = "okf-toggle-all";
+    this.el.className = "emma-toggle-all";
     this.el.hidden = true;
     this.el.addEventListener("mousedown", (e) => e.preventDefault());
     this.el.addEventListener("click", () => {
@@ -279,7 +279,7 @@ class AllPill {
 }
 
 /** Body class that hides the formatting toolbar while the selected text is inside a closed section. */
-const TOOLBAR_HIDDEN = "okf-toolbar-hidden";
+const TOOLBAR_HIDDEN = "emma-toolbar-hidden";
 
 /** Returns true when the selected text is not visible, because a closed section hides it. */
 function selectionHidden(view: EditorView): boolean {
@@ -318,7 +318,7 @@ function dispatchCollapse(view: EditorView, meta: CollapseMeta, anchor: number):
 /** Builds the open or close button of a section. */
 function toggleButton(view: EditorView, pos: number, collapsed: boolean, pill: AllPill): HTMLElement {
   const button = document.createElement("span");
-  button.className = `okf-toggle${collapsed ? " closed" : ""}`;
+  button.className = `emma-toggle${collapsed ? " closed" : ""}`;
   button.contentEditable = "false";
   button.setAttribute("role", "button");
   button.setAttribute("aria-label", collapsed ? "Expand section" : "Collapse section");
@@ -353,7 +353,7 @@ function decorations(state: EditorState, pill: AllPill): DecorationSet {
   const widgets = layout.toggles.map(({ pos }) => {
     const closed = collapsed.has(pos);
     // The button goes before the heading text.
-    return Decoration.widget(pos + 1, (view) => toggleButton(view, pos, closed, pill), { side: -1, key: `okf-toggle-${pos}-${closed}`, ignoreSelection: true, stopEvent: () => true });
+    return Decoration.widget(pos + 1, (view) => toggleButton(view, pos, closed, pill), { side: -1, key: `emma-toggle-${pos}-${closed}`, ignoreSelection: true, stopEvent: () => true });
   });
   return DecorationSet.create(state.doc, [...layout.decorations, ...widgets]);
 }
@@ -394,7 +394,7 @@ export const collapsePlugin = $prose(() => {
 });
 
 /** Backspace at the start of a collapsible heading makes it a normal heading again. */
-export const collapsibleKeymap = $useKeymap("okfCollapsibleBackspace", {
+export const collapsibleKeymap = $useKeymap("emmaCollapsibleBackspace", {
   CollapsibleBackspace: {
     shortcuts: "Backspace",
     priority: 110,

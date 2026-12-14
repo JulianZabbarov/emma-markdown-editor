@@ -50,6 +50,6 @@ test("the wake sequence uses existing frames and ends after a few seconds", () =
 test("mascotSvg draws with the theme colors", () => {
   const svg = mascotSvg("read", 0);
   assert.match(svg, /^<svg viewBox="0 0 20 20"/);
-  assert.match(svg, /var\(--emmy-ink\)/);
-  assert.match(svg, /var\(--emmy-bg\)/);
+  assert.match(svg, /var\(--emma-ink\)/);
+  assert.match(svg, /var\(--emma-bg\)/);
 });

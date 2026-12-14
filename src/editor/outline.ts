@@ -66,7 +66,7 @@ function goToHeading(root: HTMLElement, index: number): void {
 
 /** Stores the visible height of the window, without a horizontal scroll bar, for the height of the outline. */
 function storeViewportHeight(): void {
-  document.documentElement.style.setProperty("--okf-viewport-height", `${document.documentElement.clientHeight}px`);
+  document.documentElement.style.setProperty("--emma-viewport-height", `${document.documentElement.clientHeight}px`);
 }
 if (typeof window !== "undefined") {
   window.addEventListener("resize", storeViewportHeight);
