@@ -24,12 +24,24 @@ The editor changes only the part of the file that you edit. The rest of the file
 
 ## Install
 
+Clone this repository and open a terminal in its folder. Then run this command:
+
 ```bash
-npm install
-npm run package
+git pull && npm install && npm run package && cursor --install-extension emma-markdown-editor.vsix --force
 ```
 
-In Cursor or VS Code, open the command palette and run **Extensions: Install from VSIX...**. Select `emma-markdown-editor.vsix` in the repository folder. Then run **Developer: Reload Window**.
+The command does these steps:
+
+1. `git pull` gets the latest code.
+2. `npm install` installs the dependencies.
+3. `npm run package` builds the extension and writes `emma-markdown-editor.vsix`.
+4. `cursor --install-extension` installs the file in Cursor. In VS Code, use `code` instead of `cursor`.
+
+When the command finishes, run **Developer: Reload Window** in the command palette.
+
+The same command works to update the extension later.
+
+To install the file by hand, run `npm install` and `npm run package`. Then run **Extensions: Install from VSIX...** in the command palette. Select `emma-markdown-editor.vsix`. Then run **Developer: Reload Window**.
 
 ### Upgrade from the OKF editor
 
