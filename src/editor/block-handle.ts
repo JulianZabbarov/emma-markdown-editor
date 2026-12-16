@@ -121,7 +121,9 @@ function firstLineCenter(el: HTMLElement): number | null {
     acceptNode: (n) => (n.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP),
   });
   const text = walker.nextNode();
-  const line = text?.parentElement;
+  let line = text?.parentElement ?? null;
+  // Inline elements such as italic or bold text only span the font height. Their parent block has the full line box.
+  while (line && line !== el && window.getComputedStyle(line).display === "inline") line = line.parentElement;
   if (!line) return null;
   return lineCenter(line);
 }
