@@ -55,7 +55,9 @@ body.vscode-high-contrast-light {
   --shadow: 0 4px 24px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.1);
 }
 
-html,
+/* The theme class is on the body, so only the body knows the colors of a light theme. The html has no background of its own,
+   and the page takes the background of the body. The whole window, also below a short document, then has the colors of the theme. */
+html { background: none; }
 body {
   background: var(--bg);
   color: var(--fg);
