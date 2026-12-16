@@ -147,6 +147,9 @@ function revealItem(box: HTMLElement, item: HTMLElement | undefined): void {
   else if (top + item.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top + item.offsetHeight - box.clientHeight + 8;
 }
 
+/** How long the pointer must rest on the outline before it opens, in milliseconds. */
+const OPEN_DELAY_MS = 100;
+
 /**
  * Opens the outline while the pointer is over it or while its filter field has the focus.
  * The filter hides the headings whose text does not contain the typed text.
@@ -159,8 +162,16 @@ function setupFilter(outline: HTMLElement, list: HTMLElement, scroll: HTMLElemen
     outline.classList.toggle("open", open);
     if (!open) list.style.minHeight = "";
   };
-  outline.addEventListener("mouseenter", () => setOpen(true));
-  outline.addEventListener("mouseleave", () => setOpen(document.activeElement === input));
+  // The titles show only after the pointer rests on the dashes for a moment, so they do not pop up when the pointer moves past.
+  let openTimer: number | undefined;
+  outline.addEventListener("mouseenter", () => {
+    clearTimeout(openTimer);
+    openTimer = window.setTimeout(() => setOpen(true), OPEN_DELAY_MS);
+  });
+  outline.addEventListener("mouseleave", () => {
+    clearTimeout(openTimer);
+    setOpen(document.activeElement === input);
+  });
   input.addEventListener("blur", () => setOpen(outline.matches(":hover")));
   input.addEventListener("input", () => {
     const query = input.value.trim().toLowerCase();

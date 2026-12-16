@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chatCommands, selectionLines, type ChatEnvironment } from "../src/chat-selection";
+import { chatCommands, cursorSelection, selectionLines, type ChatEnvironment } from "../src/chat-selection";
 import { isChatShortcut } from "../src/editor/chat";
 
 const doc = [
@@ -83,4 +83,11 @@ test("Cmd+L on a Mac and Ctrl+L elsewhere add to the chat", () => {
   assert.equal(isChatShortcut({ ...key, ctrlKey: true }, true), false);
   assert.equal(isChatShortcut({ ...key, ctrlKey: true }, false), true);
   assert.equal(isChatShortcut({ ...key, metaKey: true, shiftKey: true }, true), false);
+});
+
+test("cursorSelection counts lines and columns from 1 and wraps the text in a code block", () => {
+  const selection = cursorSelection("file:///a.md", "markdown", 2, 3, 5, "one\ntwo");
+  assert.deepEqual(selection.range, { selectionStartLineNumber: 3, selectionStartColumn: 1, positionLineNumber: 4, positionColumn: 6 });
+  assert.equal(selection.text, "```markdown\none\ntwo\n```");
+  assert.equal(selection.rawText, "one\ntwo");
 });

@@ -104,7 +104,33 @@ export interface ChatEnvironment {
 }
 
 const CLAUDE = "claude-vscode.insertAtMention";
-const CURSOR = ["aichat.newchataction", "aichat.insertselectionintochat"];
+/**
+ * The command of Cursor that adds code selections to the chat. Unlike the commands below, it takes the
+ * file and the lines as an argument, so no text editor has to open. It takes `{ codeSelections: CursorCodeSelection[] }`.
+ */
+export const CURSOR_SELECTION_COMMAND = "composer.addsymbolstocomposer";
+
+/** One selection as the Cursor command takes it. Line and column numbers start at 1. */
+export interface CursorCodeSelection<Uri = unknown> {
+  uri: Uri;
+  range: { selectionStartLineNumber: number; selectionStartColumn: number; positionLineNumber: number; positionColumn: number };
+  /** The selected text in a fenced code block, as Cursor shows it in the chat. */
+  text: string;
+  /** The selected text. */
+  rawText: string;
+}
+
+/** Builds the selection for lines of a document, counted from 0. `text` is the text of those lines. */
+export function cursorSelection<Uri>(uri: Uri, languageId: string, first: number, last: number, lastColumn: number, text: string): CursorCodeSelection<Uri> {
+  return {
+    uri,
+    range: { selectionStartLineNumber: first + 1, selectionStartColumn: 1, positionLineNumber: last + 1, positionColumn: lastColumn + 1 },
+    text: "```" + languageId + "\n" + text + "\n```",
+    rawText: text,
+  };
+}
+
+export const CURSOR_COMMANDS = ["aichat.newchataction", "aichat.insertselectionintochat"];
 const VSCODE_CHAT = ["workbench.action.chat.attachSelection", "github.copilot.chat.attachSelection"];
 
 /**
@@ -116,7 +142,7 @@ export function chatCommands(env: ChatEnvironment): string[] {
   const order: string[] = [];
   // An open Claude Code tab is the chat the user works in.
   if (env.claudeTabOpen) order.push(CLAUDE);
-  if (/cursor/i.test(env.appName)) order.push(...CURSOR);
+  if (/cursor/i.test(env.appName)) order.push(...CURSOR_COMMANDS);
   // Claude Code without Copilot: the chat of VS Code itself would open empty.
   if (env.claudeInstalled && !env.copilotInstalled) order.push(CLAUDE);
   order.push(...VSCODE_CHAT, CLAUDE);

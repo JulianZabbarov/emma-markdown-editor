@@ -5,7 +5,7 @@
  * differs from the baseline, the editor shows each changed block as a hunk: added words in green,
  * removed words struck through in red, a bar left of the block, and a tick and an X right of it.
  * A pill at the top right counts the changes and accepts or rejects all of them.
- * The editor is read-only while changes wait for review.
+ * The user can keep editing while changes wait for review: each edit compares the text with the baseline again.
  */
 import type { Node as ProseNode } from "@milkdown/kit/prose/model";
 import { Plugin, PluginKey } from "@milkdown/kit/prose/state";
@@ -15,8 +15,6 @@ import { type Hunk, type Review, acceptHunk, compare, lcs, rejectHunk, wordDiff 
 import { splitDocument } from "../sync";
 import { vscode } from "./host";
 import { ICONS } from "./icons";
-import { toast } from "./toast";
-
 const reviewKey = new PluginKey<DecorationSet>("emmaReview");
 
 /** The plugin that draws the marks of the review into the document. */
@@ -105,7 +103,6 @@ export interface ReviewHost {
   text(): { head: string; body: string };
   /** Shows a new text in the editor, after a change was rejected or a decision was undone. */
   show(text: string): void;
-  setReadonly(readonly: boolean): void;
   /** Remembers where the text in view is, and returns a function that scrolls it back there. */
   keepScroll(): () => void;
 }
@@ -230,9 +227,10 @@ export function setupReview(host: ReviewHost) {
       const id = hunk.id;
       const attrs = { "data-hunk": id };
       if (hunk.kind === "del") {
-        // A removed block shows, struck through, where it was: before the next block that stayed.
+        // Removed blocks show, struck through, where they were: before the next block that stayed.
+        // Consecutive removed blocks are one hunk, so they share one widget and one pair of buttons.
         let at = view.state.doc.content.size;
-        for (let k = hunk.entry + 1; k < r.entries.length; k++) {
+        for (let k = (hunk.entryEnd ?? hunk.entry) + 1; k < r.entries.length; k++) {
           const n = r.entries[k].new;
           const b = n !== undefined ? blocks[n] : undefined;
           if (b) {
@@ -240,7 +238,7 @@ export function setupReview(host: ReviewHost) {
             break;
           }
         }
-        const old = r.oldBlocks[hunk.old!];
+        const removed = r.oldBlocks.slice(hunk.old!, (hunk.oldEnd ?? hunk.old!) + 1);
         decorations.push(
           Decoration.widget(
             at,
@@ -248,14 +246,28 @@ export function setupReview(host: ReviewHost) {
               const el = document.createElement("div");
               el.className = "emma-diff-removed";
               el.dataset.hunk = id;
-              const span = document.createElement("span");
-              span.className = "emma-diff-del";
-              span.dataset.hunk = id;
-              span.textContent = old.text || (old.key === "thematicBreak" ? "———" : "(removed block)");
-              el.append(span);
+              for (const old of removed) {
+                // A removed block keeps the look of its kind: a heading is a heading, a list item has its label, code is monospaced.
+                const heading = /^heading([1-6])$/.exec(old.key);
+                const line = document.createElement(heading ? `h${heading[1]}` : "div");
+                if (old.key.startsWith("code") || old.key === "html") line.classList.add("emma-diff-removed-code");
+                if (old.marker) line.classList.add("emma-diff-removed-item");
+                const span = document.createElement("span");
+                span.className = "emma-diff-del";
+                span.dataset.hunk = id;
+                span.textContent = old.text || (old.key === "thematicBreak" ? "———" : "(removed block)");
+                if (old.marker) {
+                  const label = document.createElement("span");
+                  label.className = "emma-diff-removed-marker";
+                  label.textContent = old.marker;
+                  line.append(label);
+                }
+                line.append(span);
+                el.append(line);
+              }
               return el;
             },
-            { side: -1, key: `del-${id}-${old.text.length}`, ignoreSelection: true },
+            { side: -1, key: `del-${id}-${removed.map((b) => b.text.length).join(",")}`, ignoreSelection: true },
           ),
         );
         placed.push({ hunk, kind: "del" });
@@ -422,7 +434,6 @@ export function setupReview(host: ReviewHost) {
   /** Accepts or rejects every hunk. */
   function decideAll(accept: boolean): void {
     if (baseline === null) return;
-    const n = count();
     focus(null);
     if (accept) {
       baseline = null;
@@ -434,7 +445,6 @@ export function setupReview(host: ReviewHost) {
       vscode.postMessage({ type: "review", baseline: null, text });
     }
     update();
-    toast(`${n} ${n === 1 ? "change" : "changes"} ${accept ? "accepted" : "rejected"}`);
   }
 
   bar.querySelector(".next")!.addEventListener("click", next);
@@ -485,7 +495,6 @@ export function setupReview(host: ReviewHost) {
     if (now !== active) {
       active = now;
       document.body.classList.toggle("emma-reviewing", active);
-      host.setReadonly(active);
       if (!active) {
         focus(null);
         navIndex = -1;
@@ -520,7 +529,7 @@ export function setupReview(host: ReviewHost) {
       undoStack = [];
       redoStack = [];
     },
-    /** True while changes wait for review: the editor then sends no edits. */
+    /** True while changes wait for review. */
     get active(): boolean {
       return active;
     },

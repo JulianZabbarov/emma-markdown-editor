@@ -324,14 +324,15 @@ function yamlEditor(): HTMLElement {
 function scheduleSend(): void {
   clearTimeout(sendTimer);
   sendTimer = window.setTimeout(() => {
-    // While changes wait for review, the editor is read-only and the text changes only through the review.
-    if (!crepe || review.active) return;
+    if (!crepe) return;
     const next = keepTrailing(crepe.getMarkdown(), body);
     if (next === body) return;
     body = next;
     // An edit of the user's own: Cmd+Z now undoes the edit, not an earlier accept or reject.
     review.forget();
     postText();
+    // Changes that wait for review are compared with the new text.
+    review.update();
     setupOutline(app);
   }, 200);
 }
@@ -696,10 +697,9 @@ setupTableTools(app, () => crepe);
 // ---------- Undo ----------
 
 // Cmd+Z undoes and Cmd+Shift+Z (or Cmd+Y) redoes in the editor, also on German keyboards.
-// After an accept or a reject, Cmd+Z undoes that decision. While changes wait for review, the editor is read-only and has nothing of its own to undo.
+// After an accept or a reject, Cmd+Z undoes that decision. Edits of the user's own are undone by the editor.
 setupUndo((action) => {
   if (review.undo(action)) return true;
-  if (review.active) return true;
   return (
     crepe?.editor.action((ctx) => {
       const view = ctx.get(editorViewCtx);
@@ -802,7 +802,6 @@ const review = setupReview({
   withView: (fn) => crepe?.editor.action((ctx) => fn(ctx.get(editorViewCtx))),
   text: () => ({ head, body }),
   show: (text) => void show(text, true),
-  setReadonly: (readonly) => crepe?.setReadonly(readonly),
   keepScroll,
 });
 

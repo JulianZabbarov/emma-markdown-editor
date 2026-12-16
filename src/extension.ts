@@ -7,7 +7,7 @@ import { renderHeaderHtml } from "./header";
 import { buildPage } from "./page";
 import { mermaidSources, renderStaticBody } from "./static-view";
 import { minimalChange, splitDocument } from "./sync";
-import { chatCommands } from "./chat-selection";
+import { CURSOR_COMMANDS, CURSOR_SELECTION_COMMAND, chatCommands, cursorSelection } from "./chat-selection";
 
 const VIEW_TYPE = "emma.editor";
 
@@ -28,6 +28,11 @@ const mascotEnabled = (): boolean => vscode.workspace.getConfiguration().get<boo
 /** The setting that turns the review of changes from outside the editor, such as an agent's edits, on or off. */
 const REVIEW_SETTING = "emma.review.enabled";
 const reviewEnabled = (): boolean => vscode.workspace.getConfiguration().get<boolean>(REVIEW_SETTING, true);
+
+/** True for a change that looks like typing in a text editor: one small insertion or deletion. Agents change more text at once. */
+function isTyping(changes: readonly vscode.TextDocumentContentChangeEvent[]): boolean {
+  return changes.length === 1 && changes[0].text.length <= 2 && changes[0].rangeLength <= 2;
+}
 
 /** The setting with the command that adds a selection to the agent chat. Empty: emma picks the chat it finds. */
 const CHAT_COMMAND_SETTING = "emma.chat.command";
@@ -58,6 +63,30 @@ async function availableChatCommands(): Promise<string[]> {
 }
 
 /**
+ * Adds a range of a document to the chat of Cursor without a text editor. Returns false when Cursor does not
+ * offer the command, the user set a command of their own, or the command fails, so the caller can use the other way.
+ */
+async function addToCursorChat(document: vscode.TextDocument, range: vscode.Range): Promise<boolean> {
+  if (!/cursor/i.test(vscode.env.appName)) return false;
+  if (vscode.workspace.getConfiguration().get<string>(CHAT_COMMAND_SETTING, "").trim()) return false;
+  if (!(await vscode.commands.getCommands(true)).includes(CURSOR_SELECTION_COMMAND)) return false;
+  try {
+    const selection = cursorSelection(
+      document.uri,
+      document.languageId,
+      range.start.line,
+      range.end.line,
+      range.end.character,
+      document.getText(range),
+    );
+    await vscode.commands.executeCommand(CURSOR_SELECTION_COMMAND, { codeSelections: [selection] });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Adds lines of a document to the agent chat. The chat commands take the selection of the active text editor,
  * so the document opens in a text editor for a moment, with the lines selected, and the emma editor comes back after.
  */
@@ -66,6 +95,8 @@ async function addToChat(document: vscode.TextDocument, panel: vscode.WebviewPan
   const first = Math.min(Math.max(0, start), last);
   const range = new vscode.Range(first, 0, last, document.lineAt(last).text.length);
   const [command] = await availableChatCommands();
+  // Cursor takes the file and the lines as an argument, so the text editor does not open and nothing flashes.
+  if (await addToCursorChat(document, range)) return;
   if (!command) {
     const where = vscode.workspace.asRelativePath(document.uri);
     const mention = `@${where}#L${first + 1}${last > first ? `-${last + 1}` : ""}`;
@@ -76,18 +107,25 @@ async function addToChat(document: vscode.TextDocument, panel: vscode.WebviewPan
   const column = panel.viewColumn ?? vscode.ViewColumn.Active;
   const group = () => vscode.window.tabGroups.all.find((g) => g.viewColumn === column);
   const wasOpen = group()?.tabs.some((tab) => isTextTab(tab, document.uri)) ?? false;
-  await vscode.window.showTextDocument(document, { viewColumn: column, selection: range, preview: true, preserveFocus: false });
+  // A preview tab is replaced by the next tab that opens in its place, which would close the emma editor.
+  // The text editor therefore opens as a tab of its own. If the emma editor closes anyway, it opens again at the end.
+  let closed = false;
+  const closeWatch = panel.onDidDispose(() => (closed = true));
+  await vscode.window.showTextDocument(document, { viewColumn: column, selection: range, preview: false, preserveFocus: false });
   try {
     await vscode.commands.executeCommand(command);
-    // Some chats read the selection a moment after the command returns.
-    await wait(250);
+    // The text editor is on screen until here, so the command is the only thing that waits.
+    // Only the chats of other extensions may read the selection a moment after the command returns.
+    if (!CURSOR_COMMANDS.includes(command)) await wait(150);
   } catch (err) {
     void vscode.window.showWarningMessage(`emma could not add the selection to the chat (${command}): ${String(err)}`);
   } finally {
     const tab = group()?.tabs.find((t) => isTextTab(t, document.uri));
     if (tab && !wasOpen) await vscode.window.tabGroups.close(tab, true);
-    // The emma editor comes back to the front, and the focus stays in the chat.
-    panel.reveal(column, true);
+    closeWatch.dispose();
+    if (closed) await vscode.commands.executeCommand("vscode.openWith", document.uri, VIEW_TYPE, column);
+    // Closing the text editor brings the emma editor back. It only needs a reveal when it is not in front yet.
+    else if (!panel.visible) panel.reveal(column, true);
   }
 }
 
@@ -235,8 +273,8 @@ class EmmaEditorProvider implements vscode.CustomTextEditorProvider {
     panel.onDidDispose(() => {
       if (activePanel === panel) activePanel = undefined;
       configSub.dispose();
+      // The state stays while the document is open, so changes that wait for review are still there when an editor opens again.
       state.panels.delete(panel);
-      if (!state.panels.size) state.dispose();
     });
 
     panel.webview.onDidReceiveMessage(async (message: WebviewMessage) => {
@@ -283,6 +321,20 @@ class EmmaEditorProvider implements vscode.CustomTextEditorProvider {
     });
   }
 
+  /**
+   * Starts to follow the changes of a Markdown document, also when no emma editor shows it.
+   * A change that an agent makes before the editor opens then waits for review in the editor.
+   */
+  track(document: vscode.TextDocument): void {
+    if (document.uri.scheme === "file" && document.uri.fsPath.endsWith(".md")) this.documentState(document);
+  }
+
+  /** Stops to follow a document that was closed. */
+  release(document: vscode.TextDocument): void {
+    const state = this.documents.get(document.uri.toString());
+    if (state && !state.panels.size) state.dispose();
+  }
+
   /** Returns the review state of a document, and starts to follow its changes the first time. */
   private documentState(document: vscode.TextDocument): DocumentState {
     const key = document.uri.toString();
@@ -291,7 +343,7 @@ class EmmaEditorProvider implements vscode.CustomTextEditorProvider {
     const sub = vscode.workspace.onDidChangeTextDocument((e) => {
       if (e.document.uri.toString() !== key || e.contentChanges.length === 0) return;
       const text = document.getText();
-      if (text === state.fromEmma) {
+      if (text === state.fromEmma || isTyping(e.contentChanges)) {
         state.lastText = text;
       } else {
         // A change from outside the editor: the text before it is the baseline of the review.
@@ -364,12 +416,17 @@ async function setMascotEnabled(enabled: boolean): Promise<void> {
 
 /** Activates the extension: registers the custom editor and the commands that open it. */
 export function activate(context: vscode.ExtensionContext): void {
+  const provider = new EmmaEditorProvider(context.extensionUri, new DiagramCache(context.globalState));
   context.subscriptions.push(
-    vscode.window.registerCustomEditorProvider(VIEW_TYPE, new EmmaEditorProvider(context.extensionUri, new DiagramCache(context.globalState)), {
+    vscode.window.registerCustomEditorProvider(VIEW_TYPE, provider, {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: true,
     }),
+    vscode.workspace.onDidOpenTextDocument((document) => provider.track(document)),
+    vscode.workspace.onDidCloseTextDocument((document) => provider.release(document)),
   );
+  // Documents that are already open when the extension starts.
+  for (const document of vscode.workspace.textDocuments) provider.track(document);
   const open = (column: vscode.ViewColumn) => () => {
     const uri = vscode.window.activeTextEditor?.document.uri;
     if (!uri || !uri.fsPath.endsWith(".md")) {

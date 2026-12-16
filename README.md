@@ -73,7 +73,7 @@ From then on every `.md` file opens in the editor. To open a file as text once, 
 
 ### Review agent changes
 
-When an AI agent in Cursor or VS Code (or any other tool) changes a file that is open in emma, emma shows the change like a suggestion: added words in green, removed words struck through in red, and a bar left of each changed block. Each change has a tick and an X in the right margin to accept or reject it. The pill at the top right counts the changes and accepts or rejects all of them. Rejecting a change writes the old text back to the file. The editor is read-only until every change is decided. emma compares with the text it showed before the change, so it reviews only changes made while the file is open in emma. Turn the review off with the setting **emma: Review Enabled** (`emma.review.enabled`).
+When an AI agent in Cursor or VS Code (or any other tool) changes a file that is open in emma, emma shows the change like a suggestion: added words in green, removed words struck through in red, and a bar left of each changed block. Each change has a tick and an X in the right margin to accept or reject it. The pill at the top right counts the changes and accepts or rejects all of them. Rejecting a change writes the old text back to the file. You can keep editing while changes wait for review. emma compares with the text from before the change. It follows Markdown files that are open in the editor, so changes that an agent made before you opened the file in emma also show up. Changes to a file that was not open are not seen. Turn the review off with the setting **emma: Review Enabled** (`emma.review.enabled`).
 
 ### Add a selection to the agent chat
 

@@ -91,3 +91,43 @@ test("wordDiff marks the changed words and keeps the rest", () => {
   assert.equal(pieces.filter((p) => p.type !== "del").map((p) => p.text).join(""), "test on macOS and Windows, then publish");
   assert.equal(pieces.filter((p) => p.type !== "ins").map((p) => p.text).join(""), "test on macOS only, then send");
 });
+
+const LONG_OLD = `# Plan
+
+Keep this.
+
+First removed.
+
+Second removed.
+
+- Third removed
+- Fourth removed
+
+Keep this too.
+`;
+const LONG_NEW = `# Plan
+
+Keep this.
+
+Keep this too.
+`;
+
+test("consecutive removed blocks are one hunk that can be accepted or rejected", () => {
+  const review = compare(LONG_OLD, LONG_NEW);
+  assert.deepEqual(review.hunks.map((h) => h.kind), ["del"]);
+  assert.equal(acceptHunk(review, review.hunks[0], LONG_OLD, LONG_NEW), LONG_NEW);
+  assert.equal(rejectHunk(review, review.hunks[0], LONG_OLD, LONG_NEW), LONG_OLD);
+});
+
+test("removed blocks at the start of the document are one hunk", () => {
+  const old = "One.\n\nTwo.\n\nKeep.\n";
+  const review = compare(old, "Keep.\n");
+  assert.equal(review.hunks.length, 1);
+  assert.equal(acceptHunk(review, review.hunks[0], old, "Keep.\n"), "Keep.\n");
+  assert.equal(rejectHunk(review, review.hunks[0], old, "Keep.\n"), old);
+});
+
+test("blocks gives the first block of a list item its label", () => {
+  const list = blocks("- One\n- Two\n\n3. Three\n\n- [x] Done\n");
+  assert.deepEqual(list.map((b) => b.marker), ["•", "•", "3.", "☑"]);
+});

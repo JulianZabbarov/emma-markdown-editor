@@ -17,6 +17,8 @@ export interface Block {
   key: string;
   /** The text of the block as the reader sees it, without Markdown syntax. */
   text: string;
+  /** The label of a list item, such as "•" or "2.", for the first block of the item. */
+  marker?: string;
   /** The range of the block in the Markdown source. */
   start: number;
   end: number;
@@ -38,15 +40,25 @@ function plainText(node: Nodes): string {
 export function blocks(markdown: string): Block[] {
   const tree = fromMarkdown(markdown, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
   const out: Block[] = [];
-  const walk = (node: Nodes) => {
+  const walk = (node: Nodes, marker?: string) => {
     if (LEAVES.has(node.type) && node.position) {
       let key: string = node.type;
       if (node.type === "heading") key += node.depth;
       if (node.type === "code") key += ":" + (node.lang ?? "");
-      out.push({ key, text: plainText(node), start: node.position.start.offset ?? 0, end: node.position.end.offset ?? 0 });
+      out.push({ key, text: plainText(node), ...(marker ? { marker } : {}), start: node.position.start.offset ?? 0, end: node.position.end.offset ?? 0 });
       return;
     }
-    if ("children" in node) for (const child of (node as Parents).children) walk(child as Nodes);
+    if ("children" in node) {
+      (node as Parents).children.forEach((child, index) => {
+        let label: string | undefined;
+        // The first block of a list item carries the label of the item.
+        if (child.type === "listItem" && node.type === "list") {
+          label = typeof child.checked === "boolean" ? (child.checked ? "☑" : "☐") : node.ordered ? `${(node.start ?? 1) + index}.` : "•";
+        }
+        const inherited = child.type === "listItem" ? undefined : index === 0 ? marker : undefined;
+        walk(child as Nodes, label ?? inherited);
+      });
+    }
   };
   walk(tree);
   return out;
@@ -169,7 +181,11 @@ export interface Hunk {
   kind: "mod" | "add" | "del";
   /** Index of the entry in the alignment. */
   entry: number;
+  /** Index of the last entry of a removal that covers several consecutive blocks. */
+  entryEnd?: number;
   old?: number;
+  /** Index of the last old block of a removal that covers several consecutive blocks. */
+  oldEnd?: number;
   new?: number;
 }
 
@@ -190,7 +206,15 @@ export function compare(baseline: string, current: string): Review {
   entries.forEach((e, index) => {
     const kind = e.old === undefined ? "add" : e.new === undefined ? "del" : null;
     const changed = kind ?? (baseline.slice(oldBlocks[e.old!].start, oldBlocks[e.old!].end) !== current.slice(newBlocks[e.new!].start, newBlocks[e.new!].end) ? "mod" : null);
-    if (changed) hunks.push({ id: `h${index}`, kind: changed, entry: index, old: e.old, new: e.new });
+    if (!changed) return;
+    // Consecutive removed blocks form one hunk, so a large deletion is one change to review.
+    const last = hunks[hunks.length - 1];
+    if (changed === "del" && last?.kind === "del" && (last.entryEnd ?? last.entry) === index - 1) {
+      last.entryEnd = index;
+      last.oldEnd = e.old;
+      return;
+    }
+    hunks.push({ id: `h${index}`, kind: changed, entry: index, old: e.old, new: e.new });
   });
   return { oldBlocks, newBlocks, entries, hunks };
 }
@@ -218,28 +242,31 @@ function copyBlock(review: Review, hunk: Hunk, fromSide: "old" | "new", from: st
   const toSide = fromSide === "old" ? "new" : "old";
   const fromBlocks = fromSide === "old" ? review.oldBlocks : review.newBlocks;
   const toBlocks = toSide === "old" ? review.oldBlocks : review.newBlocks;
-  const block = fromBlocks[hunk[fromSide]!];
+  const first = fromBlocks[hunk[fromSide]!];
+  const last = fromBlocks[(fromSide === "old" ? hunk.oldEnd : undefined) ?? hunk[fromSide]!];
   const prevFrom = neighbour(review.entries, hunk.entry, fromSide, -1);
   const prevTo = neighbour(review.entries, hunk.entry, toSide, -1);
   if (prevFrom !== undefined && prevTo !== undefined) {
-    return splice(to, toBlocks[prevTo].end, toBlocks[prevTo].end, from.slice(fromBlocks[prevFrom].end, block.end));
+    return splice(to, toBlocks[prevTo].end, toBlocks[prevTo].end, from.slice(fromBlocks[prevFrom].end, last.end));
   }
-  // The block is the first one: it takes the text up to the next block along.
-  const nextFrom = neighbour(review.entries, hunk.entry, fromSide, 1);
-  const nextTo = neighbour(review.entries, hunk.entry, toSide, 1);
+  // The blocks start the document: they take the text up to the next block along.
+  const entryEnd = hunk.entryEnd ?? hunk.entry;
+  const nextFrom = neighbour(review.entries, entryEnd, fromSide, 1);
+  const nextTo = neighbour(review.entries, entryEnd, toSide, 1);
   const at = nextTo !== undefined ? toBlocks[nextTo].start : to.length;
-  const piece = from.slice(block.start, nextFrom !== undefined ? fromBlocks[nextFrom].start : block.end);
+  const piece = from.slice(first.start, nextFrom !== undefined ? fromBlocks[nextFrom].start : last.end);
   return splice(to, at, at, piece);
 }
 
-/** Removes one block from a version, with the text between it and the block before it. */
+/** Removes the blocks of a hunk from a version, with the text between them and the block before them. */
 function removeBlock(review: Review, hunk: Hunk, side: "old" | "new", text: string): string {
   const list = side === "old" ? review.oldBlocks : review.newBlocks;
-  const block = list[hunk[side]!];
+  const first = list[hunk[side]!];
+  const last = list[(side === "old" ? hunk.oldEnd : undefined) ?? hunk[side]!];
   const prev = neighbour(review.entries, hunk.entry, side, -1);
-  if (prev !== undefined) return splice(text, list[prev].end, block.end, "");
-  const next = neighbour(review.entries, hunk.entry, side, 1);
-  return splice(text, block.start, next !== undefined ? list[next].start : block.end, "");
+  if (prev !== undefined) return splice(text, list[prev].end, last.end, "");
+  const next = neighbour(review.entries, hunk.entryEnd ?? hunk.entry, side, 1);
+  return splice(text, first.start, next !== undefined ? list[next].start : last.end, "");
 }
 
 /** Accepts a hunk: returns the new baseline, which now has the change. */
